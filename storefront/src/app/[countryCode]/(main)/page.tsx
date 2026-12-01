@@ -3,13 +3,12 @@ import { Metadata } from "next"
 import Hero from "@modules/home/components/hero"
 import FeaturesStrip from "@modules/home/components/features-strip"
 import ShopByCategory from "@modules/home/components/shop-by-category"
-import BrowseSubscriptions from "@modules/home/components/browse-subscriptions"
 import NurseryBanner from "@modules/home/components/nursery-banner"
 
 export const metadata: Metadata = {
-  title: "Obana | Your Motherhood Journey Starts Here",
+  title: "Gift Boxes for Mums-to-Be & New Mums | The Obana Company",
   description:
-    "No judgment, no perfection, just honest support for the incredible journey you're on. Find premium baby, pregnancy, and postpartum products.",
+    "Thoughtful, beautifully presented gift boxes for expectant mothers, new mums and babies. Shop ready-made gift boxes or build your own, with UK delivery.",
 }
 
 export default async function Home({
@@ -30,7 +29,7 @@ export default async function Home({
         <FeaturesStrip />
       </div>
       <ShopByCategory countryCode={countryCode} initialCategory={category} />
-      <BrowseSubscriptions />
+      {/* BrowseSubscriptions is hidden while subscriptions are "coming soon". */}
       <NurseryBanner />
     </>
   )

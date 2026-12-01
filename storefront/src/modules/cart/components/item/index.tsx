@@ -3,6 +3,7 @@
 import { Table, Text, clx } from "@medusajs/ui"
 
 import { updateLineItem } from "@lib/data/cart"
+import { getGiftMessage, isGiftBoxPackaging } from "@lib/util/gift-box"
 import { HttpTypes } from "@medusajs/types"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import DeleteButton from "@modules/common/components/delete-button"
@@ -69,6 +70,18 @@ const Item = ({ item, type = "full" }: ItemProps) => {
         >
           {item.product_title}
         </Text>
+        {getGiftMessage(item) && (
+          <p
+            className="mt-1 text-small-regular text-ui-fg-subtle whitespace-pre-line break-words max-w-[320px]"
+            data-testid="item-gift-message"
+          >
+            <span className="font-semibold">Gift message:</span>{" "}
+            {getGiftMessage(item)}
+          </p>
+        )}
+        {isGiftBoxPackaging(item) && (
+          <p className="mt-1 text-small-regular text-ui-fg-subtle">Gift box packaging</p>
+        )}
       </Table.Cell>
 
       {type === "full" && (

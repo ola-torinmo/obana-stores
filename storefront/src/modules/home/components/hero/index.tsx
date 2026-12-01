@@ -13,21 +13,30 @@ const Hero = () => {
 
       {/* Content — padded top to clear floating nav */}
       <div className="relative z-10 flex flex-col items-center justify-center h-full text-center px-5 gap-4 small:gap-2 pt-5">
-        <h1 className="font-heading text-3xl small:text-[58px] large:text-[58px] font-bold text-white leading-tight tracking-[-1%] max-w-6xl small:max-w-6xl">
-          Your motherhood journey starts here 
+        <h1 className="font-heading text-3xl small:text-[58px] large:text-[58px] font-bold text-white leading-tight tracking-[-1%] max-w-6xl small:max-w-5xl">
+          Thoughtful Gifts for Every Stage of Motherhood
         </h1>
-        <p className="text-white/85 text-xs small:text-[16px] max-w-xs small:max-w-3xl leading-[26px] tracking-[-0.5%]">
-          No judgment, no perfection, just honest support for the incredible
-          journey you&apos;re on. Whether you&apos;re celebrating milestones or
-          struggling through tough days, find the guidance, and products you
-          need.
+        <p className="text-white/85 text-sm small:text-[16px] max-w-xs small:max-w-2xl leading-[24px] small:leading-[26px] tracking-[-0.5%]">
+          Celebrate the journey into motherhood with beautifully curated gift
+          boxes. Choose a ready-made gift or create something truly personal
+          for someone special.
         </p>
-        <LocalizedClientLink
-          href="/build-a-box"
-          className="mt-1 bg-obana-pink hover:bg-obana-mauve text-white text-[14px] font-semibold px-[20px] py-[20px] rounded-[100px] transition-colors duration-200 text-sm w-[115px] h-[50px] flex items-center justify-center tracking-[-0.5%]"
-        >
-          Build a box
-        </LocalizedClientLink>
+        <div className="mt-3 flex flex-col small:flex-row items-center gap-3">
+          <LocalizedClientLink
+            href="/store"
+            className="bg-obana-pink hover:bg-obana-mauve text-white font-semibold px-7 h-[50px] rounded-full transition-colors duration-200 text-sm flex items-center justify-center tracking-[-0.5%] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            data-testid="hero-shop-gift-boxes"
+          >
+            Shop Gift Boxes
+          </LocalizedClientLink>
+          <LocalizedClientLink
+            href="/build-a-box"
+            className="border border-white/80 text-white hover:bg-white/10 font-semibold px-7 h-[50px] rounded-full transition-colors duration-200 text-sm flex items-center justify-center tracking-[-0.5%] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            data-testid="hero-build-your-own-box"
+          >
+            Build Your Own Box
+          </LocalizedClientLink>
+        </div>
       </div>
     </section>
   )

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import { addToCart } from "@lib/data/cart"
 import { sendBoxNote } from "@lib/data/box-note"
 import { getPricesForVariant } from "@lib/util/get-product-price"
+import { GIFT_META } from "@lib/util/gift-box"
 import { convertToLocale } from "@lib/util/money"
 import PlaceholderImage from "@modules/common/icons/placeholder-image"
 
@@ -110,32 +111,31 @@ export default function BuildABoxTemplate({
   const wrapPrice = selectedWrap?.priceNumber ?? 0
   const grandTotal = itemsTotal + wrapPrice
   const canNext1 = totalQuantity >= MIN_ITEMS
-  const canNext2 = selectedWrap !== null
+  // Packaging is only selectable when real packaging products exist in Medusa.
+  // Without them there is nothing to charge for, so the step can be skipped.
+  const hasPackagingProducts = wrapProducts.length > 0
+  const canNext2 = selectedWrap !== null || !hasPackagingProducts
 
   const fmt = (amount: number) => convertToLocale({ amount, currency_code: currencyCode })
 
-  // Build wrap options — real products first, fallback placeholders otherwise
-  const wraps: WrapOption[] =
-    wrapProducts.length > 0
-      ? wrapProducts.map((p, i) => {
-          const v = p.variants?.[0]
-          const pd = v ? getPricesForVariant(v as any) : null
-          return {
-            id: p.id!,
-            title: p.title,
-            thumbnail: p.thumbnail ?? null,
-            variantId: v?.id ?? null,
-            priceNumber: pd?.calculated_price_number ?? 5,
-            priceFormatted: pd?.calculated_price ?? fmt(5),
-            bgColor: FALLBACK_WRAP_COLORS[i % FALLBACK_WRAP_COLORS.length],
-          }
-        })
-      : [
-          { id: "w1", title: "Box 1", thumbnail: null, variantId: null, priceNumber: 5, priceFormatted: fmt(5), bgColor: "bg-pink-100" },
-          { id: "w2", title: "Box 2", thumbnail: null, variantId: null, priceNumber: 5, priceFormatted: fmt(5), bgColor: "bg-blue-50" },
-          { id: "w3", title: "Box 3", thumbnail: null, variantId: null, priceNumber: 5, priceFormatted: fmt(5), bgColor: "bg-white" },
-          { id: "w4", title: "Box 4", thumbnail: null, variantId: null, priceNumber: 5, priceFormatted: fmt(5), bgColor: "bg-pink-50" },
-        ]
+  // Packaging options come only from real, priced products. No made-up
+  // fallbacks: a price shown here must be a price the basket will charge.
+  const wraps: WrapOption[] = wrapProducts
+    .map((p, i) => {
+      const v = p.variants?.[0]
+      const pd = v ? getPricesForVariant(v as any) : null
+      if (!v?.id || pd?.calculated_price_number == null) return null
+      return {
+        id: p.id!,
+        title: p.title,
+        thumbnail: p.thumbnail ?? null,
+        variantId: v.id,
+        priceNumber: pd.calculated_price_number,
+        priceFormatted: pd.calculated_price,
+        bgColor: FALLBACK_WRAP_COLORS[i % FALLBACK_WRAP_COLORS.length],
+      }
+    })
+    .filter(Boolean) as WrapOption[]
 
   // Exclude wrap products (box1–box4) from the choose-items grid
   const wrapHandleSet = new Set(wrapProducts.map((p) => p.handle).filter(Boolean))
@@ -196,14 +196,39 @@ export default function BuildABoxTemplate({
   }
 
   const handleAddToCart = () => {
+    if (isCartPending) return // no double submissions
+    if (totalQuantity < MIN_ITEMS) {
+      setError(`Please choose at least ${MIN_ITEMS} items for your box.`)
+      return
+    }
     setError(null)
     startCartTransition(async () => {
+      // One id per box: groups its items, packaging and note on the basket and the order.
+      const boxId =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `box_${Date.now()}_${Math.random().toString(36).slice(2)}`
+      const boxMeta = (role: "item" | "packaging") => ({
+        [GIFT_META.boxId]: boxId,
+        [GIFT_META.boxRole]: role,
+        ...(note.trim() ? { [GIFT_META.boxMessage]: note.trim() } : {}),
+      })
       try {
         for (const item of selectedItems) {
-          await addToCart({ variantId: item.variantId, quantity: item.quantity, countryCode })
+          await addToCart({
+            variantId: item.variantId,
+            quantity: item.quantity,
+            countryCode,
+            metadata: boxMeta("item"),
+          })
         }
         if (selectedWrap?.variantId) {
-          await addToCart({ variantId: selectedWrap.variantId, quantity: 1, countryCode })
+          await addToCart({
+            variantId: selectedWrap.variantId,
+            quantity: 1,
+            countryCode,
+            metadata: boxMeta("packaging"),
+          })
         }
         router.push(`/${countryCode}/cart`)
       } catch (e: any) {
@@ -333,7 +358,11 @@ export default function BuildABoxTemplate({
             {/* ── Step 2: Choose Wrap ── */}
             {step === 2 && (
               <div>
-                <p className="text-sm text-[#636363] mb-6">Select from one of our Obana box wraps</p>
+                <p className="text-sm text-[#636363] mb-6">
+                  {hasPackagingProducts
+                    ? "Select from one of our Obana box wraps"
+                    : "Packaging options aren't available to choose online right now. Continue to the next step, or message us if you'd like to ask about packaging."}
+                </p>
                 <div className="grid grid-cols-1 small:grid-cols-2 gap-4">
                   {wraps.map((wrap) => {
                     const isSelected = selectedWrap?.id === wrap.id
@@ -368,7 +397,7 @@ export default function BuildABoxTemplate({
             {step === 3 && (
               <div>
                 <p className="text-sm text-[#636363] mb-6 leading-relaxed">
-                  Include an optional note in your box. Use the input field below, then click the &ldquo;add note&rdquo; button to save your note
+                  Include an optional note in your box. Your note is saved with your box when you add it to your cart, and you&apos;ll see it in your basket.
                 </p>
                 <div className="relative">
                   <textarea

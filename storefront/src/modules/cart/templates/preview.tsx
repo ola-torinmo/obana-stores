@@ -1,6 +1,9 @@
 "use client"
 
+import { Fragment } from "react"
 import repeat from "@lib/util/repeat"
+import { groupLineItems } from "@lib/util/gift-box"
+import GiftBoxHeader from "@modules/cart/components/gift-box-header"
 import { HttpTypes } from "@medusajs/types"
 import { Table, clx } from "@medusajs/ui"
 
@@ -24,13 +27,32 @@ const ItemsPreviewTemplate = ({ items }: ItemsTemplateProps) => {
       <Table>
         <Table.Body data-testid="items-table">
           {items
-            ? items
-                .sort((a, b) => {
-                  return (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
-                })
-                .map((item) => {
-                  return <Item key={item.id} item={item} type="preview" />
-                })
+            ? (() => {
+                const sorted = [...items].sort((a, b) =>
+                  (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
+                )
+                const { boxes, standalone } = groupLineItems(sorted)
+                return (
+                  <>
+                    {boxes.map((box, i) => (
+                      <Fragment key={box.boxId}>
+                        <GiftBoxHeader
+                          index={i}
+                          message={box.message}
+                          itemCount={box.items.length}
+                          colSpan={3}
+                        />
+                        {box.items.map((item) => (
+                          <Item key={item.id} item={item} type="preview" />
+                        ))}
+                      </Fragment>
+                    ))}
+                    {standalone.map((item) => (
+                      <Item key={item.id} item={item} type="preview" />
+                    ))}
+                  </>
+                )
+              })()
             : repeat(5).map((i) => {
                 return <SkeletonLineItem key={i} />
               })}

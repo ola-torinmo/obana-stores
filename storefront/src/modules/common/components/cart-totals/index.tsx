@@ -9,8 +9,11 @@ type CartTotalsProps = {
   totals: {
     total?: number | null
     subtotal?: number | null
+    /** Products only. Medusa's `subtotal` also includes shipping. */
+    item_subtotal?: number | null
     tax_total?: number | null
     shipping_total?: number | null
+    shipping_methods?: unknown[] | null
     discount_total?: number | null
     gift_card_total?: number | null
     currency_code: string
@@ -22,21 +25,25 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
     currency_code,
     total,
     subtotal,
+    item_subtotal,
     tax_total,
     shipping_total,
+    shipping_methods,
     discount_total,
     gift_card_total,
   } = totals
+
+  const itemsSubtotal = item_subtotal ?? subtotal ?? 0
+  // Don't show "£0.00" delivery before a delivery method has been chosen.
+  const shippingChosen = !!shipping_methods?.length
 
   return (
     <div>
       <div className="flex flex-col gap-y-2 txt-medium text-ui-fg-subtle ">
         <div className="flex items-center justify-between">
-          <span className="flex gap-x-1 items-center">
-            Subtotal (excl. shipping and taxes)
-          </span>
-          <span data-testid="cart-subtotal" data-value={subtotal || 0}>
-            {convertToLocale({ amount: subtotal ?? 0, currency_code })}
+          <span className="flex gap-x-1 items-center">Subtotal</span>
+          <span data-testid="cart-subtotal" data-value={itemsSubtotal}>
+            {convertToLocale({ amount: itemsSubtotal, currency_code })}
           </span>
         </div>
         {!!discount_total && (
@@ -53,9 +60,13 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
           </div>
         )}
         <div className="flex items-center justify-between">
-          <span>Shipping</span>
+          <span>Delivery</span>
           <span data-testid="cart-shipping" data-value={shipping_total || 0}>
-            {convertToLocale({ amount: shipping_total ?? 0, currency_code })}
+            {shippingChosen
+              ? shipping_total
+                ? convertToLocale({ amount: shipping_total, currency_code })
+                : "Free"
+              : "Calculated at checkout"}
           </span>
         </div>
         <div className="flex justify-between">
@@ -80,7 +91,7 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
       </div>
       <div className="h-px w-full border-b border-gray-200 my-4" />
       <div className="flex items-center justify-between text-ui-fg-base mb-2 txt-medium ">
-        <span>Total</span>
+        <span>{shippingChosen ? "Total" : "Total (before delivery)"}</span>
         <span
           className="txt-xlarge-plus"
           data-testid="cart-total"

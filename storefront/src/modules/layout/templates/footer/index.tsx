@@ -1,4 +1,6 @@
 import Image from "next/image"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { STORE_INFO } from "@lib/store-info"
 
 const SOCIAL_LINKS = [
   {
@@ -40,7 +42,35 @@ const Footer = () => {
           ))}
         </div>
 
-        <p className="mt-16 small:mt-[100px] flex items-center gap-x-1.5 font-heading text-sm text-[#636363]">
+        <nav
+          aria-label="Footer"
+          className="mt-12 small:mt-16 grid grid-cols-1 small:grid-cols-3 gap-8 w-full max-w-[880px] text-center small:text-left text-sm text-[#636363]"
+        >
+          <div className="flex flex-col gap-y-2">
+            <h2 className="font-heading font-bold text-[#101010] text-base mb-1">Shop</h2>
+            <LocalizedClientLink href="/store" className="hover:text-obana-pink">Gift boxes</LocalizedClientLink>
+            <LocalizedClientLink href="/build-a-box" className="hover:text-obana-pink">Build your own box</LocalizedClientLink>
+          </div>
+          <div className="flex flex-col gap-y-2">
+            <h2 className="font-heading font-bold text-[#101010] text-base mb-1">Help</h2>
+            <p>
+              UK delivery by {STORE_INFO.delivery.standardMethod} ({STORE_INFO.delivery.standardEstimate})
+            </p>
+            <LocalizedClientLink href="/account" className="hover:text-obana-pink">Your account &amp; orders</LocalizedClientLink>
+          </div>
+          <div className="flex flex-col gap-y-2">
+            <h2 className="font-heading font-bold text-[#101010] text-base mb-1">Contact us</h2>
+            <a href={STORE_INFO.contact.whatsappUrl} target="_blank" rel="noreferrer" className="hover:text-obana-pink">
+              WhatsApp {STORE_INFO.contact.whatsappDisplay}
+            </a>
+            <a href={STORE_INFO.contact.instagramUrl} target="_blank" rel="noreferrer" className="hover:text-obana-pink">
+              Instagram {STORE_INFO.contact.instagramHandle}
+            </a>
+            <LocalizedClientLink href="/about" className="hover:text-obana-pink">About us</LocalizedClientLink>
+          </div>
+        </nav>
+
+        <p className="mt-12 small:mt-16 flex items-center gap-x-1.5 font-heading text-sm text-[#636363]">
           <Image
             src="/copyright.png"
             alt="©"
@@ -48,7 +78,7 @@ const Footer = () => {
             height={14}
             className="w-3.5 h-3.5 object-contain"
           />
-          2025 Obana
+          {new Date().getFullYear()} {STORE_INFO.businessName}
         </p>
       </div>
     </footer>

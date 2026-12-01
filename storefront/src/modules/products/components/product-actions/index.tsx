@@ -11,6 +11,7 @@ import OptionSelect from "@modules/products/components/product-actions/option-se
 import GiftMessage from "@modules/products/components/gift-message"
 import ProductPrice from "../product-price"
 import { addToCart } from "@lib/data/cart"
+import { STORE_INFO } from "@lib/store-info"
 import { HttpTypes } from "@medusajs/types"
 
 type ProductActionsProps = {
@@ -41,6 +42,9 @@ export default function ProductActions({
 }: ProductActionsProps) {
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
+  const [giftMessage, setGiftMessage] = useState("")
+  const [addError, setAddError] = useState<string | null>(null)
+  const [added, setAdded] = useState(false)
   const countryCode = useParams().countryCode as string
 
   // If there is only 1 variant, preselect the options
@@ -101,14 +105,25 @@ export default function ProductActions({
     if (!selectedVariant?.id) return null
 
     setIsAdding(true)
+    setAddError(null)
+    setAdded(false)
 
-    await addToCart({
-      variantId: selectedVariant.id,
-      quantity: 1,
-      countryCode,
-    })
+    const message = giftMessage.trim()
 
-    setIsAdding(false)
+    try {
+      await addToCart({
+        variantId: selectedVariant.id,
+        quantity: 1,
+        countryCode,
+        metadata: message ? { gift_message: message } : undefined,
+      })
+      setGiftMessage("")
+      setAdded(true)
+    } catch (e: any) {
+      setAddError(e?.message || "Sorry, we couldn't add this to your cart. Please try again.")
+    } finally {
+      setIsAdding(false)
+    }
   }
 
   return (
@@ -141,7 +156,14 @@ export default function ProductActions({
           </div>
         )}
 
-        <GiftMessage />
+        <GiftMessage
+          value={giftMessage}
+          onChange={(v) => {
+            setGiftMessage(v)
+            setAdded(false)
+          }}
+          disabled={isAdding}
+        />
 
         <Button
           onClick={handleAddToCart}
@@ -157,6 +179,32 @@ export default function ProductActions({
             ? "Out of stock"
             : "Add to cart"}
         </Button>
+
+        <div aria-live="polite" className="mt-3 text-sm min-h-[20px]">
+          {addError && <p className="text-rose-600">{addError}</p>}
+          {added && !addError && (
+            <p className="text-[#101010]">Added to your cart.</p>
+          )}
+        </div>
+
+        {/* Short delivery summary; full details are in the FAQ below */}
+        <div
+          className="mt-2 rounded-[16px] bg-white/60 p-4 text-sm text-[#636363] flex flex-col gap-y-1"
+          data-testid="delivery-summary"
+        >
+          <p>
+            <span className="font-semibold text-[#101010]">UK delivery:</span>{" "}
+            {STORE_INFO.delivery.standardMethod},{" "}
+            {STORE_INFO.delivery.standardEstimate}.
+          </p>
+          {STORE_INFO.delivery.dispatchTime && (
+            <p>{STORE_INFO.delivery.dispatchTime}</p>
+          )}
+          {STORE_INFO.delivery.christmasLastOrderDate && (
+            <p>{STORE_INFO.delivery.christmasLastOrderDate}</p>
+          )}
+          <p>Delivery cost and any delivery offers are shown at checkout before you pay.</p>
+        </div>
       </div>
     </>
   )

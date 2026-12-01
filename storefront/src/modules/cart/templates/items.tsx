@@ -1,4 +1,7 @@
+import { Fragment } from "react"
 import repeat from "@lib/util/repeat"
+import { groupLineItems } from "@lib/util/gift-box"
+import GiftBoxHeader from "@modules/cart/components/gift-box-header"
 import { HttpTypes } from "@medusajs/types"
 import { Heading, Table } from "@medusajs/ui"
 
@@ -31,13 +34,32 @@ const ItemsTemplate = ({ items }: ItemsTemplateProps) => {
         </Table.Header>
         <Table.Body>
           {items
-            ? items
-                .sort((a, b) => {
-                  return (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
-                })
-                .map((item) => {
-                  return <Item key={item.id} item={item} />
-                })
+            ? (() => {
+                const sorted = [...items].sort((a, b) =>
+                  (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
+                )
+                const { boxes, standalone } = groupLineItems(sorted)
+                return (
+                  <>
+                    {boxes.map((box, i) => (
+                      <Fragment key={box.boxId}>
+                        <GiftBoxHeader
+                          index={i}
+                          message={box.message}
+                          itemCount={box.items.length}
+                          colSpan={5}
+                        />
+                        {box.items.map((item) => (
+                          <Item key={item.id} item={item} />
+                        ))}
+                      </Fragment>
+                    ))}
+                    {standalone.map((item) => (
+                      <Item key={item.id} item={item} />
+                    ))}
+                  </>
+                )
+              })()
             : repeat(5).map((i) => {
                 return <SkeletonLineItem key={i} />
               })}

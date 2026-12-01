@@ -72,10 +72,13 @@ export async function addToCart({
   variantId,
   quantity,
   countryCode,
+  metadata,
 }: {
   variantId: string
   quantity: number
   countryCode: string
+  /** Stored on the line item and carried through to the order (gift message, gift box grouping). */
+  metadata?: Record<string, string>
 }) {
   if (!variantId) {
     throw new Error("Missing variant ID when adding to cart")
@@ -92,6 +95,7 @@ export async function addToCart({
       {
         variant_id: variantId,
         quantity,
+        ...(metadata && Object.keys(metadata).length ? { metadata } : {}),
       },
       {},
       await getAuthHeaders()
