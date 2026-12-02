@@ -51,6 +51,14 @@ const nextConfig = {
       },
     ],
   },
+  // Keep old URLs working: Gift boxes became Grab & Go, the Blog became the Journal.
+  async redirects() {
+    return [
+      { source: "/:countryCode/gift-boxes", destination: "/:countryCode/grab-and-go", permanent: true },
+      { source: "/:countryCode/blog", destination: "/:countryCode/journal", permanent: true },
+      { source: "/:countryCode/blog/:path*", destination: "/:countryCode/journal", permanent: true },
+    ]
+  },
   serverRuntimeConfig: {
     port: process.env.PORT || 3000
   }

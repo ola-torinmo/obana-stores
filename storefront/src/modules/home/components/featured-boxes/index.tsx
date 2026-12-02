@@ -31,14 +31,14 @@ export default async function FeaturedBoxes({ countryCode }: { countryCode: stri
             id="boxes-heading"
             className="font-heading font-bold text-[28px] small:text-[40px] leading-tight text-[#101010]"
           >
-            Ready-made gift boxes
+            Grab &amp; Go – Gift Boxes
           </h2>
           <p className="mt-3 text-base small:text-lg text-[#636363] max-w-xl">
-            Put together with care, so you don&apos;t have to.
+            Thoughtfully curated. Ready to gift.
           </p>
         </div>
-        <LocalizedClientLink href="/gift-boxes" className="text-sm font-semibold text-obana-pink hover:underline underline-offset-4">
-          See all gift boxes →
+        <LocalizedClientLink href="/grab-and-go" className="text-sm font-semibold text-obana-pink hover:underline underline-offset-4">
+          See all Grab &amp; Go boxes →
         </LocalizedClientLink>
       </div>
       <ul className="mt-10 grid grid-cols-1 small:grid-cols-2 medium:grid-cols-3 gap-6">

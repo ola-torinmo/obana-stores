@@ -78,6 +78,35 @@ function keywordCategories(p: ProductInput): string[] {
   return out
 }
 
+/** Shop category handles a product relates to (its categories plus name hints). */
+export function relatedCategories(p: ProductInput): string[] {
+  return Array.from(
+    new Set([
+      ...(p.categories ?? []).map((c) => c?.handle ?? "").filter(Boolean),
+      ...keywordCategories(p),
+    ])
+  )
+}
+
+/** Customer-facing "suitable for" labels. */
+export function suitableFor(p: ProductInput): string[] {
+  const cats = relatedCategories(p)
+  const out: string[] = []
+  if (cats.includes("pregnancy")) out.push("A mum-to-be")
+  if (cats.includes("postpartum")) out.push("A new mum")
+  if (cats.includes("baby")) out.push("A new baby")
+  return out
+}
+
+export const matchesRecipient = (p: ProductInput, r: Recipient | null) =>
+  !r || r === "unsure" || RECIPIENT_CATEGORIES[r].some((c) => relatedCategories(p).includes(c))
+
+export const matchesOccasion = (p: ProductInput, o: Occasion | null) => {
+  if (!o || o === "just-because") return true
+  if (o === "christmas") return /christmas|festive/i.test(`${p.title} ${p.handle}`)
+  return OCCASION_CATEGORIES[o].some((c) => relatedCategories(p).includes(c))
+}
+
 export function recommend(products: ProductInput[], answers: Answers) {
   const budget = BUDGETS[answers.budget ?? "any"]
   const wanted = new Set([
@@ -113,7 +142,7 @@ export function recommend(products: ProductInput[], answers: Answers) {
     }
     if (kind === "gift-box") {
       score += style === "ready-made" ? 4 : style === "any" ? 1 : 0
-      reasons.push("Ready to give: a complete gift box")
+      reasons.push("Grab & Go: a ready-made gift box")
     } else if (style === "single") {
       score += 2
     }

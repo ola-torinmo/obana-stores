@@ -51,8 +51,8 @@ const QUESTIONS: {
     key: "style",
     legend: "What kind of gift would you like?",
     options: [
-      { value: "ready-made", label: "A ready-made gift box" },
-      { value: "build", label: "A box I put together" },
+      { value: "ready-made", label: "A Grab & Go gift box (ready-made)" },
+      { value: "build", label: "Build my own box" },
       { value: "single", label: "A single thoughtful item" },
       { value: "any", label: "Show me everything" },
     ] satisfies { value: Style; label: string }[],
@@ -195,7 +195,7 @@ export default function GiftFinderTemplate({ products }: { products: ProductInpu
                       />
                     )}
                     <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#101010]">
-                      {r.kind === "gift-box" ? "Gift box" : "Single item"}
+                      {r.kind === "gift-box" ? "Grab &amp; Go gift box" : "Single item"}
                     </span>
                   </LocalizedClientLink>
                   <div className="p-5 flex flex-col gap-3 flex-1">

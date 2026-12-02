@@ -11,7 +11,7 @@ export default function Founder() {
         <div className="relative aspect-[4/5] w-full max-w-[440px] rounded-[24px] overflow-hidden bg-grey-5">
           <Image
             src="/founder.png"
-            alt="Jumoke, founder of The Obana Company"
+            alt="Jummie, founder of The Obana Company"
             fill
             sizes="(max-width: 1024px) 100vw, 440px"
             className="object-cover object-top"
@@ -26,7 +26,7 @@ export default function Founder() {
           </h2>
           <div className="mt-5 flex flex-col gap-4 text-base small:text-lg text-[#636363] max-w-[60ch]">
             <p>
-              Jumoke, our founder, has a background in nursing and a Master&apos;s degree in
+              Jummie, our founder, has a background in nursing and a Master&apos;s degree in
               midwifery. Working as a midwife, she saw how the right products could ease the move
               into parenthood, and how the wrong ones could add stress to an already overwhelming time.
             </p>
@@ -39,7 +39,7 @@ export default function Founder() {
             href="/about"
             className="mt-8 inline-flex h-11 items-center rounded-full border border-obana-pink px-6 text-sm font-semibold text-obana-pink hover:bg-obana-pink hover:text-white"
           >
-            Read Jumoke&apos;s story
+            Read Jummie&apos;s story
           </LocalizedClientLink>
         </div>
       </div>
