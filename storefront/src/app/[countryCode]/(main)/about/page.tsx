@@ -85,7 +85,7 @@ export default function AboutPage() {
               <h2 className="font-heading text-2xl small:text-[36px] font-bold text-[#101010] leading-snug">
                 Grab &amp; Go – Gift Boxes
               </h2>
-              <p className="font-heading text-xl text-obana-mauve">Thoughtfully curated. Ready to gift.</p>
+              <p className="font-heading text-xl text-[#8a3a64]">Thoughtfully curated. Ready to gift.</p>
               <p className="text-[#636363] text-sm small:text-[15px]">
                 Beautifully prepared gift boxes for every chapter of motherhood. Simply choose your
                 box, add a personal message and leave the rest to us.

@@ -121,7 +121,7 @@ export default function GrabAndGoTemplate({ boxes, countryCode }: { boxes: Box[]
           <h1 className="font-heading font-bold text-[34px] small:text-[52px] leading-tight text-[#101010]">
             Grab &amp; Go – Gift Boxes
           </h1>
-          <p className="mt-2 font-heading text-xl small:text-2xl text-obana-mauve">Thoughtfully curated. Ready to gift.</p>
+          <p className="mt-2 font-heading text-xl small:text-2xl text-[#8a3a64]">Thoughtfully curated. Ready to gift.</p>
           <p className="mt-4 text-base small:text-lg text-[#636363] max-w-2xl">
             Beautifully prepared gift boxes for every chapter of motherhood. Simply choose your box, add a personal
             message and leave the rest to us.
