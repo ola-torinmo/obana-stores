@@ -1,5 +1,6 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import { MedusaError } from "@medusajs/framework/utils"
+import { notifyStorefront } from "../../../../../lib/notify-storefront"
 import { JOURNAL_MODULE } from "../../../../../modules/journal"
 import type JournalModuleService from "../../../../../modules/journal/service"
 import { articleInput, assertPublishable } from "../../../../../lib/journal-validation"
@@ -30,6 +31,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   const article = await journal.updateJournalArticles({ id: current.id, ...data })
+  notifyStorefront()
   res.json({ article })
 }
 
@@ -37,5 +39,6 @@ export async function DELETE(req: MedusaRequest, res: MedusaResponse) {
   const journal: JournalModuleService = req.scope.resolve(JOURNAL_MODULE)
   await journal.retrieveJournalArticle(req.params.id) // 404 if missing
   await journal.deleteJournalArticles(req.params.id)
+  notifyStorefront()
   res.json({ id: req.params.id, object: "journal_article", deleted: true })
 }

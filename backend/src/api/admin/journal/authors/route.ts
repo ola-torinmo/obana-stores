@@ -1,5 +1,6 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import { MedusaError } from "@medusajs/framework/utils"
+import { notifyStorefront } from "../../../../lib/notify-storefront"
 import { JOURNAL_MODULE } from "../../../../modules/journal"
 import type JournalModuleService from "../../../../modules/journal/service"
 import { slug, str, url } from "../../../../lib/journal-validation"
@@ -23,5 +24,6 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const [clash] = await journal.listJournalAuthors({ handle: data.handle }, { take: 1 })
   if (clash) throw new MedusaError(MedusaError.Types.DUPLICATE_ERROR, `Author "${data.handle}" already exists`)
   const author = await journal.createJournalAuthors(data)
+  notifyStorefront()
   res.status(201).json({ author })
 }

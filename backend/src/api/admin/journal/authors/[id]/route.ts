@@ -1,5 +1,6 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import { MedusaError } from "@medusajs/framework/utils"
+import { notifyStorefront } from "../../../../../lib/notify-storefront"
 import { JOURNAL_MODULE } from "../../../../../modules/journal"
 import type JournalModuleService from "../../../../../modules/journal/service"
 import { slug, str, url } from "../../../../../lib/journal-validation"
@@ -17,6 +18,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
   for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k]
   const author = await journal.updateJournalAuthors({ id: req.params.id, ...data })
+  notifyStorefront()
   res.json({ author })
 }
 
@@ -27,5 +29,6 @@ export async function DELETE(req: MedusaRequest, res: MedusaResponse) {
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, `This author still has ${count} article(s). Reassign them first.`)
   }
   await journal.deleteJournalAuthors(req.params.id)
+  notifyStorefront()
   res.json({ id: req.params.id, object: "journal_author", deleted: true })
 }

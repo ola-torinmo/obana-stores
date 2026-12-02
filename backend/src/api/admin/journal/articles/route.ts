@@ -1,5 +1,6 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import { MedusaError } from "@medusajs/framework/utils"
+import { notifyStorefront } from "../../../../lib/notify-storefront"
 import { JOURNAL_MODULE } from "../../../../modules/journal"
 import type JournalModuleService from "../../../../modules/journal/service"
 import { articleInput, assertPublishable } from "../../../../lib/journal-validation"
@@ -42,5 +43,6 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (existing) throw new MedusaError(MedusaError.Types.DUPLICATE_ERROR, `An article with the URL "${data.slug}" already exists`)
 
   const article = await journal.createJournalArticles(data)
+  notifyStorefront()
   res.status(201).json({ article })
 }

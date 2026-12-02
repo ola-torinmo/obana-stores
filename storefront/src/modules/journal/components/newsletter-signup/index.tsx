@@ -1,11 +1,15 @@
 "use client"
 
-import { useActionState, useId } from "react"
+import { useActionState, useId, useState } from "react"
 import { subscribeToJournal, SubscribeState } from "@lib/data/journal-actions"
 
 /** Newsletter sign-up with explicit, unticked consent (UK PECR / GDPR). */
 export default function NewsletterSignup({ source = "journal", compact = false }: { source?: string; compact?: boolean }) {
   const [state, action, pending] = useActionState<SubscribeState, FormData>(subscribeToJournal, null)
+  // Controlled, so a validation message never wipes what the customer typed
+  // (React 19 resets uncontrolled form fields after every action).
+  const [email, setEmail] = useState("")
+  const [consent, setConsent] = useState(false)
   const id = useId()
 
   return (
@@ -28,6 +32,8 @@ export default function NewsletterSignup({ source = "journal", compact = false }
               name="email"
               type="email"
               autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
               className="h-12 flex-1 rounded-full border border-grey-20 bg-white px-5 text-base focus:outline-none focus:ring-2 focus:ring-obana-pink"
             />
@@ -40,7 +46,13 @@ export default function NewsletterSignup({ source = "journal", compact = false }
             </button>
           </div>
           <label className="flex items-start gap-3 text-sm text-[#636363]">
-            <input type="checkbox" name="consent" className="mt-1 h-4 w-4 accent-obana-pink" />
+            <input
+              type="checkbox"
+              name="consent"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              className="mt-1 h-4 w-4 accent-obana-pink"
+            />
             <span>Yes, I&apos;d like to receive emails from The Obana Company. We&apos;ll only use your email for this.</span>
           </label>
           {state && !state.ok && (
