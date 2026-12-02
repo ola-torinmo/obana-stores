@@ -8,6 +8,8 @@ import { addToCart } from "@lib/data/cart"
 import { sendBoxNote } from "@lib/data/box-note"
 import { getPricesForVariant } from "@lib/util/get-product-price"
 import { GIFT_META } from "@lib/util/gift-box"
+import { isItem, priceAndStock } from "@lib/util/product-kind"
+import { BOX_MIN_ITEMS, BOX_MAX_ITEMS } from "@lib/util/box-rules"
 import { convertToLocale } from "@lib/util/money"
 import PlaceholderImage from "@modules/common/icons/placeholder-image"
 
@@ -33,8 +35,8 @@ type WrapOption = {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const MIN_ITEMS = 4
-const MAX_ITEMS = 7
+const MIN_ITEMS = BOX_MIN_ITEMS
+const MAX_ITEMS = BOX_MAX_ITEMS
 
 const FALLBACK_WRAP_COLORS = ["bg-pink-100", "bg-blue-50", "bg-white", "bg-pink-50"]
 
@@ -85,19 +87,38 @@ export default function BuildABoxTemplate({
   categories,
   countryCode,
   currencyCode,
+  initialHandles = [],
 }: {
   products: HttpTypes.StoreProduct[]
   wrapProducts: HttpTypes.StoreProduct[]
   categories: HttpTypes.StoreProductCategory[]
   countryCode: string
   currencyCode: string
+  /** Pre-selected items, e.g. from the gift finder (?add=handle1,handle2) */
+  initialHandles?: string[]
 }) {
   const router = useRouter()
   const [isCartPending, startCartTransition] = useTransition()
   const [isNotePending, startNoteTransition] = useTransition()
 
   const [step, setStep] = useState(1)
-  const [selectedItems, setSelectedItems] = useState<BoxItem[]>([])
+  const [selectedItems, setSelectedItems] = useState<BoxItem[]>(() =>
+    products
+      .filter((p) => initialHandles.includes(p.handle ?? "") && isItem(p) && priceAndStock(p).inStock)
+      .slice(0, MAX_ITEMS)
+      .flatMap((p) => {
+        const v = p.variants?.[0]
+        if (!v?.id) return []
+        const pd = getPricesForVariant(v as any)
+        return [{
+          product: p,
+          variantId: v.id,
+          quantity: 1,
+          priceNumber: pd?.calculated_price_number ?? 0,
+          priceFormatted: pd?.calculated_price ?? "",
+        }]
+      })
+  )
   const [selectedWrap, setSelectedWrap] = useState<WrapOption | null>(null)
   const [note, setNote] = useState("")
   const [noteSaved, setNoteSaved] = useState(false)
@@ -138,8 +159,12 @@ export default function BuildABoxTemplate({
     .filter(Boolean) as WrapOption[]
 
   // Exclude wrap products (box1–box4) from the choose-items grid
+  // Only individual products go inside a custom box: no packaging and no
+  // ready-made gift boxes (a box inside a box isn't an intended product).
   const wrapHandleSet = new Set(wrapProducts.map((p) => p.handle).filter(Boolean))
-  const itemProducts = products.filter((p) => !wrapHandleSet.has(p.handle ?? ""))
+  const itemProducts = products.filter(
+    (p) => !wrapHandleSet.has(p.handle ?? "") && isItem(p)
+  )
 
   // Filtered by category
   const displayProducts =

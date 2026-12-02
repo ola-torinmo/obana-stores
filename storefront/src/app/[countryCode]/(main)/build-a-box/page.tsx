@@ -6,17 +6,25 @@ import { listCategories } from "@lib/data/categories"
 import BuildABoxTemplate from "@modules/build-a-box/templates"
 
 export const metadata: Metadata = {
-  title: "Build a Box | Obana",
+  title: "Build Your Own Gift Box | The Obana Company",
   description:
-    "Curate your custom packages, sit back, relax, and we deliver to you.",
+    "Choose the essentials, pick the wrapping and add a personal note. Build a gift box for a mum-to-be, a new mum or a new baby, delivered across the UK.",
 }
 
 export default async function BuildABoxPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ countryCode: string }>
+  searchParams: Promise<{ add?: string }>
 }) {
   const { countryCode } = await params
+  const { add } = await searchParams
+  const initialHandles = (add ?? "")
+    .split(",")
+    .map((h) => h.trim())
+    .filter((h) => /^[a-z0-9-]{1,80}$/.test(h))
+    .slice(0, 10)
   const region = await getRegion(countryCode)
 
   if (!region) return null
@@ -57,6 +65,7 @@ export default async function BuildABoxPage({
       categories={categories}
       countryCode={countryCode}
       currencyCode={region.currency_code ?? "gbp"}
+      initialHandles={initialHandles}
     />
   )
 }

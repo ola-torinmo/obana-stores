@@ -3,12 +3,14 @@ import { Metadata } from "next"
 import Hero from "@modules/home/components/hero"
 import FeaturesStrip from "@modules/home/components/features-strip"
 import ShopByCategory from "@modules/home/components/shop-by-category"
-import NurseryBanner from "@modules/home/components/nursery-banner"
+import CustomerLed from "@modules/home/components/customer-led"
+import FeaturedBoxes from "@modules/home/components/featured-boxes"
+import Founder from "@modules/home/components/founder"
 
 export const metadata: Metadata = {
-  title: "Gift Boxes for Mums-to-Be & New Mums | The Obana Company",
+  title: "Pregnancy, Postpartum & Baby Essentials and Gifts | The Obana Company",
   description:
-    "Thoughtful, beautifully presented gift boxes for expectant mothers, new mums and babies. Shop ready-made gift boxes or build your own, with UK delivery.",
+    "Founded by a midwife: thoughtful essentials and meaningful gifts for pregnancy, postpartum and new babies. Find a gift, or build your own box. UK delivery.",
 }
 
 export default async function Home({
@@ -28,9 +30,15 @@ export default async function Home({
         <Hero />
         <FeaturesStrip />
       </div>
+      <CustomerLed />
+      <FeaturedBoxes countryCode={countryCode} />
+      <Founder />
       <ShopByCategory countryCode={countryCode} initialCategory={category} />
-      {/* BrowseSubscriptions is hidden while subscriptions are "coming soon". */}
-      <NurseryBanner />
+      {/* Hidden pending client decisions (not deleted):
+          - BrowseSubscriptions: nappy/wipes subscriptions are "coming soon";
+            needs approval of price, frequency and cancellation terms.
+          - NurseryBanner: nursery and mug promotions; no nursery collection
+            or mugs are sold. */}
     </>
   )
 }

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { usePathname } from "next/navigation"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { NAV_LINKS } from "@modules/layout/components/nav-links"
+import { GIFT_FINDER_LINK, NAV_LINKS } from "@modules/layout/components/nav-links"
 
 export default function MobileMenu() {
   const [isOpen, setIsOpen] = useState(false)
@@ -21,7 +21,7 @@ export default function MobileMenu() {
       {/* Hamburger button — mobile only */}
       <button
         onClick={() => setIsOpen((o) => !o)}
-        className="small:hidden flex flex-col justify-center items-center gap-[5px] w-8 h-8 flex-shrink-0"
+        className="medium:hidden flex flex-col justify-center items-center gap-[5px] w-8 h-8 flex-shrink-0"
         aria-label={isOpen ? "Close menu" : "Open menu"}
         aria-expanded={isOpen}
         aria-controls="mobile-nav-menu"
@@ -47,16 +47,23 @@ export default function MobileMenu() {
         <>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 z-40 small:hidden"
+            className="fixed inset-0 z-40 medium:hidden"
             onClick={() => setIsOpen(false)}
           />
 
           {/* Dropdown panel */}
           <div
             id="mobile-nav-menu"
-            className="fixed top-[88px] left-4 right-4 z-50 small:hidden bg-white/90 backdrop-blur-md rounded-[28px] shadow-lg overflow-hidden"
+            className="fixed top-[88px] left-4 right-4 z-50 medium:hidden bg-white/90 backdrop-blur-md rounded-[28px] shadow-lg overflow-hidden"
           >
-            <nav className="flex flex-col divide-y divide-grey-20 py-2">
+            <nav aria-label="Mobile" className="flex flex-col divide-y divide-grey-20 py-2">
+              <LocalizedClientLink
+                href={GIFT_FINDER_LINK.href}
+                className="px-6 py-4 text-[16px] font-semibold text-obana-pink"
+                onClick={() => setIsOpen(false)}
+              >
+                {GIFT_FINDER_LINK.label}: find the right gift
+              </LocalizedClientLink>
               {NAV_LINKS.map(({ label, href }) =>
                 href === "#" ? (
                   <a

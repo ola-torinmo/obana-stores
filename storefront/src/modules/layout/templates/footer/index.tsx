@@ -48,8 +48,13 @@ const Footer = () => {
         >
           <div className="flex flex-col gap-y-2">
             <h2 className="font-heading font-bold text-[#101010] text-base mb-1">Shop</h2>
-            <LocalizedClientLink href="/store" className="hover:text-obana-pink">Gift boxes</LocalizedClientLink>
+            <LocalizedClientLink href="/gift-finder" className="hover:text-obana-pink">Gift finder</LocalizedClientLink>
+            <LocalizedClientLink href="/gift-boxes" className="hover:text-obana-pink">Gift boxes</LocalizedClientLink>
             <LocalizedClientLink href="/build-a-box" className="hover:text-obana-pink">Build your own box</LocalizedClientLink>
+            <LocalizedClientLink href="/categories/pregnancy" className="hover:text-obana-pink">Pregnancy</LocalizedClientLink>
+            <LocalizedClientLink href="/categories/postpartum" className="hover:text-obana-pink">Postpartum</LocalizedClientLink>
+            <LocalizedClientLink href="/categories/baby" className="hover:text-obana-pink">Baby</LocalizedClientLink>
+            <LocalizedClientLink href="/store" className="hover:text-obana-pink">All products</LocalizedClientLink>
           </div>
           <div className="flex flex-col gap-y-2">
             <h2 className="font-heading font-bold text-[#101010] text-base mb-1">Help</h2>

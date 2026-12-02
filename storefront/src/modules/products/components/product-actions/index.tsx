@@ -26,8 +26,10 @@ type ProductActionsProps = {
 
 const optionsAsKeymap = (variantOptions: any) => {
   return variantOptions?.reduce((acc: Record<string, string | undefined>, varopt: any) => {
-    if (varopt.option && varopt.value !== null && varopt.value !== undefined) {
-      acc[varopt.option.title] = varopt.value
+    // Some API responses omit the nested `option`; fall back to option_id.
+    const key = varopt.option?.title ?? varopt.option_id
+    if (key && varopt.value !== null && varopt.value !== undefined) {
+      acc[key] = varopt.value
     }
     return acc
   }, {})
@@ -58,6 +60,11 @@ export default function ProductActions({
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {
       return
+    }
+
+    // One purchasable option: never make the customer "select" it.
+    if (product.variants.length === 1) {
+      return product.variants[0]
     }
 
     return product.variants.find((v) => {

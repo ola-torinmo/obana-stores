@@ -1,10 +1,12 @@
 import Image from "next/image"
 
+// Only statements that are true today. "Tested & trusted" and "Swift
+// delivery" were removed: neither could be backed up.
 const features = [
-  { icon: "/premium-quality.png", label: "Premium quality products" },
-  { icon: "/beautiful-designs.png", label: "Beautiful designs" },
-  { icon: "/tested-trusted.png", label: "Tested & trusted" },
-  { icon: "/swift-delivery.png", label: "Swift delivery" },
+  { icon: "/tested-trusted.png", label: "Founded by a midwife" },
+  { icon: "/beautiful-designs.png", label: "Build your own gift box" },
+  { icon: "/premium-quality.png", label: "Add a gift message" },
+  { icon: "/swift-delivery.png", label: "UK delivery, Royal Mail Tracked" },
 ]
 
 const FeaturesStrip = () => {
