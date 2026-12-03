@@ -6,7 +6,7 @@ import { STORE_INFO } from "@lib/store-info"
 /** Order summary as a white card that stays in view on larger screens. */
 const CheckoutSummary = ({ cart }: { cart: any }) => {
   return (
-    <aside className="small:sticky small:top-8 mt-5 small:mt-0" aria-labelledby="order-summary-heading">
+    <aside className="small:sticky small:top-8 mt-5 small:mt-0 [&_tr]:!bg-transparent" aria-labelledby="order-summary-heading">
       <div className="rounded-[24px] bg-white p-6 small:p-8 shadow-[0_1px_3px_rgba(61,36,32,0.06)] border border-[#EDE4DA] flex flex-col gap-y-6">
         <h2 id="order-summary-heading" className="font-heading font-bold text-[24px] leading-tight text-[#101010]">
           Your order

@@ -134,7 +134,7 @@ const Payment = ({
           <Text>
             <button
               onClick={handleEdit}
-              className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+              className="text-obana-pink-text underline underline-offset-4 hover:opacity-80"
               data-testid="edit-payment-button"
             >
               Edit

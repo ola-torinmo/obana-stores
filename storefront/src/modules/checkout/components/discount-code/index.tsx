@@ -22,6 +22,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
   const [isOpen, setIsOpen] = React.useState(false)
 
   const { items = [], promotions = [] } = cart
+  const shownPromotions = promotions.filter((p: any) => p.code !== "FREE-DELIVERY")
   const removePromotionCode = async (code: string) => {
     const validPromotions = promotions.filter(
       (promotion) => promotion.code !== code
@@ -98,14 +99,16 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
           )}
         </form>
 
-        {promotions.length > 0 && (
+        {/* The free-delivery offer already shows as "Delivery: Free", so it isn't
+            listed again here as a technical code */}
+        {shownPromotions.length > 0 && (
           <div className="w-full flex items-center">
             <div className="flex flex-col w-full">
               <Heading className="txt-medium mb-2">
-                Promotion(s) applied:
+                {shownPromotions.length === 1 ? "Discount applied:" : "Discounts applied:"}
               </Heading>
 
-              {promotions.map((promotion) => {
+              {shownPromotions.map((promotion) => {
                 return (
                   <div
                     key={promotion.id}
