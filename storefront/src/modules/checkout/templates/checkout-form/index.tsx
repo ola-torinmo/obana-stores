@@ -4,6 +4,9 @@ import { HttpTypes } from "@medusajs/types"
 import Addresses from "@modules/checkout/components/addresses"
 import Payment from "@modules/checkout/components/payment"
 import CheckoutSteps from "@modules/checkout/components/checkout-steps"
+
+const CARD =
+  "rounded-[24px] bg-white p-6 small:p-8 shadow-[0_1px_3px_rgba(61,36,32,0.06)] border border-[#EDE4DA]"
 import Shipping from "@modules/checkout/components/shipping"
 
 export default async function CheckoutForm({
@@ -29,19 +32,20 @@ export default async function CheckoutForm({
   return (
     <div>
       <CheckoutSteps />
-      <div className="w-full grid grid-cols-1 gap-y-8">
-        <div>
+      {/* Each step is its own white card on the cream page */}
+      <div className="w-full grid grid-cols-1 gap-y-5">
+        <section className={CARD}>
           <Addresses cart={cart} customer={customer} />
-        </div>
+        </section>
 
-        <div>
+        <section className={CARD}>
           <Shipping cart={cart} availableShippingMethods={shippingMethods} />
-        </div>
+        </section>
 
-        <div>
+        <section className={CARD}>
           {/* Payment includes the order total and Place order (no separate review step) */}
           <Payment cart={cart} availablePaymentMethods={paymentMethods} />
-        </div>
+        </section>
       </div>
     </div>
   )
