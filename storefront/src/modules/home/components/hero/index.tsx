@@ -2,18 +2,20 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 const Hero = () => {
   return (
-    <section className="relative w-full flex-1 min-h-0 small:flex-none small:h-screen small:min-h-[600px] overflow-hidden">
+    // Sized so the next section peeks into view (it used to fill the whole
+    // screen, and a forced 100dvh on phones hid everything below it).
+    <section className="relative w-full h-[520px] small:h-[min(64vh,620px)] small:min-h-[500px] overflow-hidden">
       {/* Background image */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: "url('/hero-bg.png')" }}
       />
-      {/* Dark overlay */}
-      <div className="absolute inset-0 bg-[#000000BF]" />
+      {/* Softer overlay: enough for white text to stay readable, without the near-black screen */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/55" />
 
-      {/* Content — padded top to clear floating nav */}
-      <div className="relative z-10 flex flex-col items-center justify-center h-full text-center px-5 gap-4 small:gap-2 pt-5">
-        <h1 className="font-heading text-3xl small:text-[58px] large:text-[58px] font-bold text-white leading-tight tracking-[-1%] max-w-6xl small:max-w-5xl">
+      {/* Content — padded top to clear the floating nav */}
+      <div className="relative z-10 flex flex-col items-center justify-center h-full text-center px-5 gap-4 small:gap-3 pt-24 small:pt-28">
+        <h1 className="font-heading text-[30px] small:text-[48px] font-bold text-white leading-tight tracking-[-1%] max-w-4xl [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
           Because mums deserve to be cared for, too.
         </h1>
         <p className="text-white/85 text-sm small:text-[16px] max-w-xs small:max-w-2xl leading-[24px] small:leading-[26px] tracking-[-0.5%]">

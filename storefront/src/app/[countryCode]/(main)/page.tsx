@@ -62,11 +62,8 @@ export default async function Home({
 
   return (
     <>
-      {/* Hero + FeaturesStrip together fill exactly one screen height on mobile */}
-      <div className="flex flex-col h-[100dvh] small:h-auto">
-        <Hero />
-        <FeaturesStrip />
-      </div>
+      <Hero />
+      <FeaturesStrip />
       <CustomerLed />
       <FeaturedBoxes countryCode={countryCode} />
       <Founder />
