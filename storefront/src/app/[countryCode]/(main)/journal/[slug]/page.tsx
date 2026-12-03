@@ -105,7 +105,7 @@ export default async function ArticlePage({ params }: Props) {
         </nav>
 
         <header className="mx-auto max-w-3xl pt-8 text-center">
-          {a.category && <p className="text-sm font-semibold text-obana-pink">{a.category.name}</p>}
+          {a.category && <p className="text-sm font-semibold text-obana-pink-text">{a.category.name}</p>}
           <h1 className="mt-3 font-heading font-bold text-[32px] small:text-[48px] leading-tight text-[#101010]">{a.title}</h1>
           {a.summary && <p className="mt-4 text-lg text-[#636363]">{a.summary}</p>}
           <p className="mt-5 text-sm text-[#636363]">
@@ -138,7 +138,7 @@ export default async function ArticlePage({ params }: Props) {
             <h2 id="sources" className="font-heading font-bold text-lg text-[#101010]">Sources and further reading</h2>
             <ul className="mt-3 flex flex-col gap-2 text-sm">
               {a.sources.map((s) => (
-                <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="text-obana-pink underline underline-offset-4">{s.title}</a></li>
+                <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="text-obana-pink-text underline underline-offset-4">{s.title}</a></li>
               ))}
             </ul>
           </aside>

@@ -14,7 +14,7 @@ export default function MobileMenu() {
   }, [pathname])
 
   const linkClass =
-    "px-6 py-4 text-[16px] text-[#636363] hover:text-obana-pink transition-colors"
+    "px-6 py-4 text-[16px] text-[#636363] hover:text-obana-pink-text transition-colors"
 
   return (
     <>
@@ -59,7 +59,7 @@ export default function MobileMenu() {
             <nav aria-label="Mobile" className="flex flex-col divide-y divide-grey-20 py-2">
               <LocalizedClientLink
                 href={GIFT_FINDER_LINK.href}
-                className="px-6 py-4 text-[16px] font-semibold text-obana-pink"
+                className="px-6 py-4 text-[16px] font-semibold text-obana-pink-text"
                 onClick={() => setIsOpen(false)}
               >
                 {GIFT_FINDER_LINK.label}: find the right gift

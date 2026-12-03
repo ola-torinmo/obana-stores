@@ -42,7 +42,7 @@ export default function AboutPage() {
             {/* Text */}
             <div className="flex flex-col gap-y-5 order-2 small:order-1">
               <h2 className="font-heading text-2xl small:text-[36px] font-bold text-[#101010] leading-snug">
-                Meet Jummie &ndash; Founder &amp; Visionary Behind Obana
+                Meet Jummie, our founder
               </h2>
               <div className="flex flex-col gap-y-4 text-[#636363] text-sm small:text-[15px] leading-[-0.5%]">
                 <p>
@@ -109,7 +109,7 @@ export default function AboutPage() {
               </p>
               <LocalizedClientLink
                 href="/build-a-box"
-                className="inline-flex items-center justify-center self-start mt-2 border border-obana-pink text-obana-pink hover:bg-obana-pink hover:text-white text-sm font-semibold px-7 py-3 rounded-full transition-colors duration-200"
+                className="inline-flex items-center justify-center self-start mt-2 border border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-white text-sm font-semibold px-7 py-3 rounded-full transition-colors duration-200"
               >
                 Build your own box
               </LocalizedClientLink>
@@ -138,8 +138,8 @@ async function ReadMoreFromJummie() {
         </ul>
       ) : (
         <p className="mt-4 text-base text-[#636363] max-w-2xl">
-          Jummie&apos;s notes will appear here in <LocalizedClientLink href="/journal/category/a-note-from-jummie" className="text-obana-pink underline underline-offset-4">A Note from Jummie</LocalizedClientLink>.
-          Until then, there&apos;s plenty to read in <LocalizedClientLink href="/journal" className="text-obana-pink underline underline-offset-4">The Obana Journal</LocalizedClientLink>.
+          Jummie&apos;s notes will appear here in <LocalizedClientLink href="/journal/category/a-note-from-jummie" className="text-obana-pink-text underline underline-offset-4">A Note from Jummie</LocalizedClientLink>.
+          Until then, there&apos;s plenty to read in <LocalizedClientLink href="/journal" className="text-obana-pink-text underline underline-offset-4">The Obana Journal</LocalizedClientLink>.
         </p>
       )}
     </section>

@@ -14,11 +14,11 @@ export default function CheckoutLayout({
         <nav className="flex h-16 items-center content-container justify-between">
           <LocalizedClientLink
             href="/cart"
-            className="text-sm text-[#636363] flex items-center gap-x-2 flex-1 basis-0 hover:text-obana-pink transition-colors"
+            className="text-sm text-[#636363] flex items-center gap-x-2 flex-1 basis-0 hover:text-obana-pink-text transition-colors"
             data-testid="back-to-cart-link"
           >
             <ChevronDown className="rotate-90" size={16} />
-            <span className="hidden small:block">Back to shopping cart</span>
+            <span className="hidden small:block">Back to basket</span>
             <span className="block small:hidden">Back</span>
           </LocalizedClientLink>
 

@@ -37,7 +37,7 @@ export default async function Nav() {
               <LocalizedClientLink
                 key={label}
                 href={href}
-                className="text-[15px] text-[#4f4f4f] hover:text-obana-pink transition-colors whitespace-nowrap"
+                className="text-[15px] text-[#4f4f4f] hover:text-obana-pink-text transition-colors whitespace-nowrap"
               >
                 {label}
               </LocalizedClientLink>
@@ -57,7 +57,7 @@ export default async function Nav() {
 
             <LocalizedClientLink
               href="/account"
-              className="text-[#636363] hover:text-obana-pink transition-colors"
+              className="text-[#636363] hover:text-obana-pink-text transition-colors"
               data-testid="nav-account-link"
               aria-label="Account"
             >
@@ -68,7 +68,7 @@ export default async function Nav() {
               fallback={
                 <LocalizedClientLink
                   href="/cart"
-                  className="text-[#636363] hover:text-obana-pink transition-colors"
+                  className="text-[#636363] hover:text-obana-pink-text transition-colors"
                   data-testid="nav-cart-link"
                   aria-label="Cart"
                 >

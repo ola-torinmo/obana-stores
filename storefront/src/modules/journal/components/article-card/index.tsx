@@ -28,7 +28,7 @@ export default function ArticleCard({ article, large = false }: { article: Journ
         {article.category && (
           <LocalizedClientLink
             href={`/journal/category/${article.category.handle}`}
-            className="self-start text-xs font-semibold text-obana-pink hover:underline underline-offset-4"
+            className="self-start text-xs font-semibold text-obana-pink-text hover:underline underline-offset-4"
           >
             {article.category.name}
           </LocalizedClientLink>

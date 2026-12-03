@@ -199,7 +199,7 @@ const ShippingAddress = ({
         )}
 
         <details className="group" open={!!(formData["shipping_address.company"] || formData["shipping_address.province"] || formData["shipping_address.phone"])}>
-          <summary className="cursor-pointer text-sm text-[#636363] underline underline-offset-4 hover:text-obana-pink">
+          <summary className="cursor-pointer text-sm text-[#636363] underline underline-offset-4 hover:text-obana-pink-text">
             Add company, county or phone (optional)
           </summary>
           <div className="mt-4 grid grid-cols-1 small:grid-cols-3 gap-4">

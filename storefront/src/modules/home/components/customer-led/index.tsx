@@ -49,16 +49,17 @@ export default function CustomerLed() {
         Every motherhood journey is different. Start from where you are, and we&apos;ll show you what
         might help.
       </p>
-      <ul className="mt-10 grid grid-cols-1 small:grid-cols-2 medium:grid-cols-5 gap-4">
+      {/* Phones: a swipeable row instead of five stacked cards */}
+      <ul className="mt-10 -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 small:mx-0 small:grid small:grid-cols-2 small:gap-4 small:overflow-visible small:px-0 medium:grid-cols-5">
         {JOURNEYS.map((j) => (
-          <li key={j.title}>
+          <li key={j.title} className="min-w-[72%] snap-start small:min-w-0">
             <LocalizedClientLink
               href={j.href}
               className="group flex h-full flex-col rounded-[20px] bg-white/70 p-6 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-obana-pink"
             >
               <span className="font-heading font-bold text-xl text-[#101010] leading-snug">{j.title}</span>
               <span className="mt-2 text-sm text-[#636363]">{j.body}</span>
-              <span className="mt-auto pt-6 text-sm font-semibold text-obana-pink group-hover:underline underline-offset-4">
+              <span className="mt-auto pt-6 text-sm font-semibold text-obana-pink-text group-hover:underline underline-offset-4">
                 {j.cta} →
               </span>
             </LocalizedClientLink>

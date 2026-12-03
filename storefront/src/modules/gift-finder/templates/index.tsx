@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import {
   Answers,
@@ -77,6 +77,17 @@ export default function GiftFinderTemplate({
   const answered = Object.values(answers).filter(Boolean).length
   const { results, box } = useMemo(() => recommend(products, answers), [products, answers])
 
+  // Phones: results sit below the questions, so offer a jump to them.
+  const resultsRef = useRef<HTMLElement>(null)
+  const [resultsVisible, setResultsVisible] = useState(false)
+  useEffect(() => {
+    const el = resultsRef.current
+    if (!el || typeof IntersectionObserver === "undefined") return
+    const io = new IntersectionObserver(([e]) => setResultsVisible(e.isIntersecting), { threshold: 0.05 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   const set = (key: keyof Answers, value: string) =>
     setAnswers((a) => ({ ...a, [key]: value }))
 
@@ -102,7 +113,7 @@ export default function GiftFinderTemplate({
           {QUESTIONS.map((q, qi) => (
             <fieldset key={q.key} className="flex flex-col gap-y-3">
               <legend className="font-heading font-bold text-lg text-[#101010] mb-3">
-                <span className="text-obana-pink mr-2" aria-hidden="true">{qi + 1}</span>
+                <span className="text-obana-pink-text mr-2" aria-hidden="true">{qi + 1}</span>
                 {q.legend}
               </legend>
               <div className="flex flex-wrap gap-2">
@@ -139,7 +150,7 @@ export default function GiftFinderTemplate({
             <button
               type="button"
               onClick={() => setAnswers({ recipient: null, occasion: null, budget: null, style: null })}
-              className="self-start text-sm text-[#636363] underline underline-offset-4 hover:text-obana-pink"
+              className="self-start text-sm text-[#636363] underline underline-offset-4 hover:text-obana-pink-text"
             >
               Clear all answers
             </button>
@@ -147,7 +158,7 @@ export default function GiftFinderTemplate({
         </form>
 
         {/* Results */}
-        <section aria-labelledby="gf-results" className="min-w-0">
+        <section ref={resultsRef} aria-labelledby="gf-results" className="min-w-0 scroll-mt-28">
           <div className="flex items-baseline justify-between gap-4 mb-5">
             <h2 id="gf-results" className="font-heading font-bold text-2xl text-[#101010]">
               {answered === 0 ? "All gifts available now" : "Suggested for you"}
@@ -212,20 +223,20 @@ export default function GiftFinderTemplate({
                     <ul className="text-sm text-[#636363] flex flex-col gap-1" aria-label="Why we suggest this">
                       {freeDelivery?.ids.includes(r.product.id ?? "") && (
                         <li className="flex gap-2 text-[#101010]">
-                          <span aria-hidden="true" className="text-obana-pink">✓</span>
+                          <span aria-hidden="true" className="text-obana-pink-text">✓</span>
                           Free UK delivery{freeDelivery.until ? ` until ${freeDelivery.until}` : ""} when ordered on its own
                         </li>
                       )}
                       {r.reasons.map((why) => (
                         <li key={why} className="flex gap-2">
-                          <span aria-hidden="true" className="text-obana-pink">✓</span>
+                          <span aria-hidden="true" className="text-obana-pink-text">✓</span>
                           {why}
                         </li>
                       ))}
                     </ul>
                     <LocalizedClientLink
                       href={`/products/${r.product.handle}`}
-                      className="mt-auto inline-flex h-10 items-center justify-center rounded-full border border-obana-pink px-5 text-sm text-obana-pink hover:bg-obana-pink hover:text-white"
+                      className="mt-auto inline-flex h-10 items-center justify-center rounded-full border border-obana-pink px-5 text-sm text-obana-pink-text hover:bg-obana-pink hover:text-white"
                     >
                       View details
                     </LocalizedClientLink>
@@ -236,6 +247,20 @@ export default function GiftFinderTemplate({
           )}
         </section>
       </div>
+
+      {/* Phones/tablets: results are below the questions; offer a jump to them */}
+      {answered > 0 && !resultsVisible && (
+        <div className="fixed inset-x-0 bottom-0 z-40 large:hidden px-4 pb-4 pt-2 bg-gradient-to-t from-obana-cream via-obana-cream/90 to-transparent">
+          <button
+            type="button"
+            onClick={() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            className="w-full h-12 rounded-full bg-obana-pink text-sm font-semibold text-white shadow-md"
+            data-testid="gf-see-results"
+          >
+            See {results.length} {results.length === 1 ? "suggestion" : "suggestions"} ↓
+          </button>
+        </div>
+      )}
     </div>
   )
 }

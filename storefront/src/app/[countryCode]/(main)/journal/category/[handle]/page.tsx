@@ -37,7 +37,7 @@ export default async function JournalCategoryPage({ params }: Props) {
         <div className="rounded-[20px] bg-white/70 p-8">
           <p className="font-heading font-bold text-lg text-[#101010]">New articles are on their way</p>
           <p className="mt-2 text-sm text-[#636363]">
-            In the meantime, <LocalizedClientLink href="/journal" className="text-obana-pink underline">browse all Journal articles</LocalizedClientLink>.
+            In the meantime, <LocalizedClientLink href="/journal" className="text-obana-pink-text underline">browse all Journal articles</LocalizedClientLink>.
           </p>
         </div>
       ) : (

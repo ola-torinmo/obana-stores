@@ -33,7 +33,7 @@ async function HomeJournal() {
             Kind, practical reading for every chapter, written to help, not to sell.
           </p>
         </div>
-        <LocalizedClientLink href="/journal" className="text-sm font-semibold text-obana-pink hover:underline underline-offset-4">
+        <LocalizedClientLink href="/journal" className="text-sm font-semibold text-obana-pink-text hover:underline underline-offset-4">
           Visit the Journal →
         </LocalizedClientLink>
       </div>

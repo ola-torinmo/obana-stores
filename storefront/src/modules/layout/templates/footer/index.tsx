@@ -48,31 +48,31 @@ const Footer = () => {
         >
           <div className="flex flex-col gap-y-2">
             <h2 className="font-heading font-bold text-[#101010] text-base mb-1">Shop</h2>
-            <LocalizedClientLink href="/gift-finder" className="hover:text-obana-pink">Gift finder</LocalizedClientLink>
-            <LocalizedClientLink href="/grab-and-go" className="hover:text-obana-pink">Grab &amp; Go – Gift Boxes</LocalizedClientLink>
-            <LocalizedClientLink href="/build-a-box" className="hover:text-obana-pink">Build your own box</LocalizedClientLink>
-            <LocalizedClientLink href="/categories/pregnancy" className="hover:text-obana-pink">Pregnancy</LocalizedClientLink>
-            <LocalizedClientLink href="/categories/postpartum" className="hover:text-obana-pink">Postpartum</LocalizedClientLink>
-            <LocalizedClientLink href="/categories/baby" className="hover:text-obana-pink">Baby</LocalizedClientLink>
-            <LocalizedClientLink href="/store" className="hover:text-obana-pink">All products</LocalizedClientLink>
+            <LocalizedClientLink href="/gift-finder" className="hover:text-obana-pink-text">Gift finder</LocalizedClientLink>
+            <LocalizedClientLink href="/grab-and-go" className="hover:text-obana-pink-text">Grab &amp; Go – Gift Boxes</LocalizedClientLink>
+            <LocalizedClientLink href="/build-a-box" className="hover:text-obana-pink-text">Build your own box</LocalizedClientLink>
+            <LocalizedClientLink href="/categories/pregnancy" className="hover:text-obana-pink-text">Pregnancy</LocalizedClientLink>
+            <LocalizedClientLink href="/categories/postpartum" className="hover:text-obana-pink-text">Postpartum</LocalizedClientLink>
+            <LocalizedClientLink href="/categories/baby" className="hover:text-obana-pink-text">Baby</LocalizedClientLink>
+            <LocalizedClientLink href="/store" className="hover:text-obana-pink-text">All products</LocalizedClientLink>
           </div>
           <div className="flex flex-col gap-y-2">
             <h2 className="font-heading font-bold text-[#101010] text-base mb-1">Help</h2>
             <p>
               UK delivery by {STORE_INFO.delivery.standardMethod} ({STORE_INFO.delivery.standardEstimate})
             </p>
-            <LocalizedClientLink href="/account" className="hover:text-obana-pink">Your account &amp; orders</LocalizedClientLink>
+            <LocalizedClientLink href="/account" className="hover:text-obana-pink-text">Your account &amp; orders</LocalizedClientLink>
           </div>
           <div className="flex flex-col gap-y-2">
             <h2 className="font-heading font-bold text-[#101010] text-base mb-1">Contact us</h2>
-            <a href={STORE_INFO.contact.whatsappUrl} target="_blank" rel="noreferrer" className="hover:text-obana-pink">
+            <a href={STORE_INFO.contact.whatsappUrl} target="_blank" rel="noreferrer" className="hover:text-obana-pink-text">
               WhatsApp {STORE_INFO.contact.whatsappDisplay}
             </a>
-            <a href={STORE_INFO.contact.instagramUrl} target="_blank" rel="noreferrer" className="hover:text-obana-pink">
+            <a href={STORE_INFO.contact.instagramUrl} target="_blank" rel="noreferrer" className="hover:text-obana-pink-text">
               Instagram {STORE_INFO.contact.instagramHandle}
             </a>
-            <LocalizedClientLink href="/about" className="hover:text-obana-pink">About us</LocalizedClientLink>
-            <LocalizedClientLink href="/journal" className="hover:text-obana-pink">The Obana Journal</LocalizedClientLink>
+            <LocalizedClientLink href="/about" className="hover:text-obana-pink-text">About us</LocalizedClientLink>
+            <LocalizedClientLink href="/journal" className="hover:text-obana-pink-text">The Obana Journal</LocalizedClientLink>
           </div>
         </nav>
 

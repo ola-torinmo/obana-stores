@@ -38,7 +38,7 @@ export default async function JournalSection({
           </h2>
           {intro && <p className="mt-2 text-base text-[#636363] max-w-xl">{intro}</p>}
         </div>
-        <LocalizedClientLink href="/journal" className="text-sm font-semibold text-obana-pink hover:underline underline-offset-4">
+        <LocalizedClientLink href="/journal" className="text-sm font-semibold text-obana-pink-text hover:underline underline-offset-4">
           Visit the Journal →
         </LocalizedClientLink>
       </div>

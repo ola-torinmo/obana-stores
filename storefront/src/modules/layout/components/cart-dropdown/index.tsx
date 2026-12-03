@@ -36,7 +36,7 @@ function QuantityControl({
       <button
         onClick={() => change(-1)}
         disabled={isPending || quantity <= 1}
-        className="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 text-xs disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink transition-colors"
+        className="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 text-xs disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink-text transition-colors"
       >
         −
       </button>
@@ -46,7 +46,7 @@ function QuantityControl({
       <button
         onClick={() => change(1)}
         disabled={isPending}
-        className="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 text-xs disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink transition-colors"
+        className="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 text-xs disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink-text transition-colors"
       >
         +
       </button>

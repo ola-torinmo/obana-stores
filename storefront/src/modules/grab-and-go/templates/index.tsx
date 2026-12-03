@@ -138,7 +138,7 @@ export default function GrabAndGoTemplate({
         <div className="rounded-[20px] bg-white/70 p-5 text-sm text-[#636363]">
           <p className="font-semibold text-[#101010]">Want to choose every item yourself?</p>
           <p className="mt-1">Build your own box lets you pick the items, the wrapping and the note.</p>
-          <LocalizedClientLink href="/build-a-box" className="mt-3 inline-block font-semibold text-obana-pink hover:underline underline-offset-4">
+          <LocalizedClientLink href="/build-a-box" className="mt-3 inline-block font-semibold text-obana-pink-text hover:underline underline-offset-4">
             Build your own box →
           </LocalizedClientLink>
         </div>
@@ -180,7 +180,7 @@ export default function GrabAndGoTemplate({
         <div className="mt-4 rounded-[20px] bg-white/70 p-8">
           <p className="font-heading font-bold text-lg text-[#101010]">No gift boxes match those filters</p>
           <p className="mt-2 text-sm text-[#636363]">
-            Try clearing a filter, use the <LocalizedClientLink href="/gift-finder" className="text-obana-pink underline">Gift finder</LocalizedClientLink>, or <LocalizedClientLink href="/build-a-box" className="text-obana-pink underline">build your own box</LocalizedClientLink>.
+            Try clearing a filter, use the <LocalizedClientLink href="/gift-finder" className="text-obana-pink-text underline">Gift finder</LocalizedClientLink>, or <LocalizedClientLink href="/build-a-box" className="text-obana-pink-text underline">build your own box</LocalizedClientLink>.
           </p>
         </div>
       ) : (
@@ -233,7 +233,7 @@ export default function GrabAndGoTemplate({
                       type="button"
                       disabled={!inStock || !variantId || adding === b.id}
                       onClick={() => variantId && add(variantId, b.id)}
-                      className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-obana-pink px-6 text-sm font-semibold text-obana-pink hover:bg-obana-pink hover:text-white disabled:opacity-50"
+                      className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-obana-pink px-6 text-sm font-semibold text-obana-pink-text hover:bg-obana-pink hover:text-white disabled:opacity-50"
                       data-testid="gng-add"
                     >
                       {adding === b.id ? "Adding…" : added === b.id ? "Added to basket ✓" : "Add to basket"}

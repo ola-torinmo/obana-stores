@@ -26,7 +26,7 @@ const DEFAULT_FAQS: FaqItem[] = [
   {
     question: "Can I include a gift message?",
     answer:
-      "Yes. Type your message in the gift message box above before adding the item to your cart. It is saved with your order and shown in your basket so you can check it.",
+      "Yes. Type your message in the gift message box above before adding the item to your basket. It is saved with your order and shown in your basket so you can check it.",
   },
   ...(STORE_INFO.returnsPolicy
     ? [{ question: "What is your returns policy?", answer: STORE_INFO.returnsPolicy }]
@@ -73,7 +73,7 @@ export default function ProductFaq({
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="w-full flex items-center justify-between gap-x-4 py-6 text-left text-lg small:text-xl text-[#101010] hover:text-obana-pink transition-colors"
+                  className="w-full flex items-center justify-between gap-x-4 py-6 text-left text-lg small:text-xl text-[#101010] hover:text-obana-pink-text transition-colors"
                 >
                   <span>{question}</span>
                   <ChevronDown

@@ -12,6 +12,8 @@ import GiftMessage from "@modules/products/components/gift-message"
 import ProductPrice from "../product-price"
 import { addToCart } from "@lib/data/cart"
 import { STORE_INFO } from "@lib/store-info"
+import { convertToLocale } from "@lib/util/money"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 
 type ProductActionsProps = {
@@ -110,6 +112,23 @@ export default function ProductActions({
 
   const actionsRef = useRef<HTMLDivElement>(null)
 
+  // Phones: when the main button scrolls out of view, show a slim sticky bar
+  // so customers never have to hunt for "Add to basket".
+  const buttonRef = useRef<HTMLDivElement>(null)
+  const [buttonVisible, setButtonVisible] = useState(true)
+  useEffect(() => {
+    const el = buttonRef.current
+    if (!el || typeof IntersectionObserver === "undefined") return
+    const io = new IntersectionObserver(([entry]) => setButtonVisible(entry.isIntersecting), { threshold: 0 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  const priceText = useMemo(() => {
+    const amount = (selectedVariant as any)?.calculated_price?.calculated_amount
+    const currency = (selectedVariant as any)?.calculated_price?.currency_code ?? region.currency_code
+    return typeof amount === "number" ? convertToLocale({ amount, currency_code: currency }) : null
+  }, [selectedVariant, region.currency_code])
+
   // add the selected variant to the cart
   const handleAddToCart = async () => {
     if (!selectedVariant?.id) return null
@@ -130,7 +149,7 @@ export default function ProductActions({
       setGiftMessage("")
       setAdded(true)
     } catch (e: any) {
-      setAddError(e?.message || "Sorry, we couldn't add this to your cart. Please try again.")
+      setAddError(e?.message || "Sorry, we couldn't add this to your basket. Please try again.")
     } finally {
       setIsAdding(false)
     }
@@ -142,6 +161,11 @@ export default function ProductActions({
         <div className="flex flex-col gap-y-2 mb-6">
           {header}
           <ProductPrice product={product} variant={selectedVariant} />
+          {freeDelivery && (
+            <p className="self-start rounded-full bg-[#e7f3ea] px-3 py-1 text-sm font-semibold text-[#1f5c2e]" data-testid="free-delivery-badge">
+              Free UK delivery{freeDelivery.until ? ` until ${freeDelivery.until}` : ""}
+            </p>
+          )}
         </div>
 
         {details}
@@ -175,27 +199,58 @@ export default function ProductActions({
           disabled={isAdding}
         />
 
-        <Button
-          onClick={handleAddToCart}
-          disabled={!inStock || !selectedVariant || !!disabled || isAdding}
-          variant="primary"
-          className="mt-12 w-full h-[50px] rounded-full !bg-obana-pink !border-obana-pink !shadow-none text-white text-base font-normal hover:!opacity-90 disabled:!opacity-50"
-          isLoading={isAdding}
-          data-testid="add-product-button"
-        >
-          {!selectedVariant
-            ? "Select variant"
-            : !inStock
-            ? "Out of stock"
-            : "Add to cart"}
-        </Button>
+        <div ref={buttonRef}>
+          <Button
+            onClick={handleAddToCart}
+            disabled={!inStock || !selectedVariant || !!disabled || isAdding}
+            variant="primary"
+            className="mt-6 w-full h-[50px] rounded-full !bg-obana-pink !border-obana-pink !shadow-none text-white text-base font-normal hover:!opacity-90 disabled:!opacity-50"
+            isLoading={isAdding}
+            data-testid="add-product-button"
+          >
+            {!selectedVariant
+              ? "Select variant"
+              : !inStock
+              ? "Out of stock"
+              : "Add to basket"}
+          </Button>
+        </div>
 
         <div aria-live="polite" className="mt-3 text-sm min-h-[20px]">
           {addError && <p className="text-rose-600">{addError}</p>}
           {added && !addError && (
-            <p className="text-[#101010]">Added to your cart.</p>
+            <p className="text-[#101010]">
+              Added to your basket.{" "}
+              <LocalizedClientLink href="/cart" className="font-semibold text-obana-pink-text underline underline-offset-4">
+                View basket
+              </LocalizedClientLink>
+            </p>
           )}
         </div>
+
+        {/* Phones only: sticky bar while the main button is off screen */}
+        {!buttonVisible && selectedVariant && (
+          <div
+            className="fixed inset-x-0 bottom-0 z-40 small:hidden border-t border-grey-20 bg-white/95 backdrop-blur px-4 py-3 flex items-center gap-3"
+            data-testid="sticky-add-bar"
+          >
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-sm font-semibold text-[#101010]">{product.title}</p>
+              <p className="text-sm text-[#636363]">
+                {priceText}
+                {freeDelivery ? " · Free delivery" : ""}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!inStock || !!disabled || isAdding}
+              className="h-11 flex-shrink-0 rounded-full bg-obana-pink px-5 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {!inStock ? "Out of stock" : isAdding ? "Adding…" : added ? "Added ✓" : "Add to basket"}
+            </button>
+          </div>
+        )}
 
         {/* Short delivery summary; full details are in the FAQ below */}
         <div
@@ -204,9 +259,9 @@ export default function ProductActions({
         >
           {freeDelivery && (
             <p className="text-[#101010]" data-testid="free-delivery-note">
-              <span className="font-semibold">Free UK delivery{freeDelivery.until ? ` until ${freeDelivery.until}` : ""}.</span>{" "}
+              <span className="font-semibold">Free UK delivery{freeDelivery.until ? ` until ${freeDelivery.until}` : ""}</span>{" "}
               <span className="text-[#636363]">
-                Applies when everything in your basket has free delivery. With other items, standard delivery is charged once.
+                when bought on its own. With other items, standard delivery is charged once.
               </span>
             </p>
           )}

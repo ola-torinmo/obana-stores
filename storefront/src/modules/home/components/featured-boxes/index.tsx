@@ -37,7 +37,7 @@ export default async function FeaturedBoxes({ countryCode }: { countryCode: stri
             Thoughtfully curated. Ready to gift.
           </p>
         </div>
-        <LocalizedClientLink href="/grab-and-go" className="text-sm font-semibold text-obana-pink hover:underline underline-offset-4">
+        <LocalizedClientLink href="/grab-and-go" className="text-sm font-semibold text-obana-pink-text hover:underline underline-offset-4">
           See all Grab &amp; Go boxes →
         </LocalizedClientLink>
       </div>

@@ -90,7 +90,7 @@ export default async function JournalHome({
           <div className="mt-6 rounded-[20px] bg-white/70 p-8">
             <p className="font-heading font-bold text-lg text-[#101010]">No articles found</p>
             <p className="mt-2 text-sm text-[#636363]">
-              Try a different word, or <LocalizedClientLink href="/journal" className="text-obana-pink underline">see all articles</LocalizedClientLink>.
+              Try a different word, or <LocalizedClientLink href="/journal" className="text-obana-pink-text underline">see all articles</LocalizedClientLink>.
             </p>
           </div>
         ) : (

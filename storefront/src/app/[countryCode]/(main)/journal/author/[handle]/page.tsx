@@ -34,7 +34,7 @@ export default async function AuthorPage({ params }: Props) {
         )}
         <div>
           <h1 className="font-heading font-bold text-[32px] leading-tight text-[#101010]">{author.name}</h1>
-          {author.role && <p className="mt-1 text-sm font-semibold text-obana-pink">{author.role}</p>}
+          {author.role && <p className="mt-1 text-sm font-semibold text-obana-pink-text">{author.role}</p>}
           {author.bio && <p className="mt-4 text-base text-[#636363] max-w-2xl">{author.bio}</p>}
         </div>
       </header>

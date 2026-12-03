@@ -269,15 +269,16 @@ export default function BuildABoxTemplate({
       {/* Page header */}
       <section className="pb-10 text-center">
         <h1 className="font-heading text-4xl small:text-5xl font-bold text-[#101010] mb-3">
-          Build a box
+          Build your own box
         </h1>
-        <p className="text-[#636363] text-sm small:text-base max-w-md mx-auto">
-          Curate your custom packages, sit back, relax, and we deliver to you.
+        <p className="text-[#636363] text-base max-w-lg mx-auto px-4">
+          Pick {MIN_ITEMS} to {MAX_ITEMS} things, choose the wrapping and add a personal note.
+          We&apos;ll gather everything into one gift box.
         </p>
       </section>
 
-      {/* Two-column layout */}
-      <div className="content-container pb-24">
+      {/* Two-column layout (extra bottom space on phones for the progress bar) */}
+      <div className="content-container pb-32 small:pb-24">
         <div className="grid grid-cols-1 small:grid-cols-[1fr_380px] gap-8 items-start">
 
           {/* ── Left Panel ── */}
@@ -316,7 +317,7 @@ export default function BuildABoxTemplate({
                   </p>
                   {categories.length > 0 && (
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-[#636363]">Sort by</span>
+                      <span className="text-sm text-[#636363]">Show</span>
                       <select
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
@@ -333,7 +334,7 @@ export default function BuildABoxTemplate({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 small:grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3 small:gap-4">
                   {displayProducts.map((product) => {
                     const inBox = isInBox(product.id!)
                     const oos = isOutOfStock(product)
@@ -366,7 +367,7 @@ export default function BuildABoxTemplate({
                               onClick={() => addToBox(product)}
                               disabled={atMax}
                               className={`w-full py-2 rounded-full border text-sm transition-colors ${
-                                atMax ? "border-grey-20 text-grey-40 cursor-not-allowed" : "border-obana-pink text-obana-pink hover:bg-obana-pink hover:text-white"
+                                atMax ? "border-grey-20 text-grey-40 cursor-not-allowed" : "border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-white"
                               }`}
                             >
                               Add to box
@@ -388,7 +389,7 @@ export default function BuildABoxTemplate({
                     ? "Select from one of our Obana box wraps"
                     : "Packaging options aren't available to choose online right now. Continue to the next step, or message us if you'd like to ask about packaging."}
                 </p>
-                <div className="grid grid-cols-1 small:grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3 small:gap-4">
                   {wraps.map((wrap) => {
                     const isSelected = selectedWrap?.id === wrap.id
                     return (
@@ -405,7 +406,7 @@ export default function BuildABoxTemplate({
                             className={`w-full py-2 rounded-full border text-sm transition-colors ${
                               isSelected
                                 ? "bg-obana-pink border-obana-pink text-white"
-                                : "border-obana-pink text-obana-pink hover:bg-obana-pink hover:text-white"
+                                : "border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-white"
                             }`}
                           >
                             {isSelected ? "Selected" : "Select option"}
@@ -422,7 +423,7 @@ export default function BuildABoxTemplate({
             {step === 3 && (
               <div>
                 <p className="text-sm text-[#636363] mb-6 leading-relaxed">
-                  Include an optional note in your box. Your note is saved with your box when you add it to your cart, and you&apos;ll see it in your basket.
+                  Include an optional note in your box. Your note is saved with your box when you add it to your basket, and you&apos;ll see it in your basket.
                 </p>
                 <div className="relative">
                   <textarea
@@ -443,7 +444,7 @@ export default function BuildABoxTemplate({
                   <button
                     onClick={handleSaveNote}
                     disabled={isNotePending || !note.trim()}
-                    className="px-6 py-2 rounded-full border border-obana-pink text-obana-pink text-sm hover:bg-obana-pink hover:text-white transition-colors disabled:opacity-50"
+                    className="px-6 py-2 rounded-full border border-obana-pink text-obana-pink-text text-sm hover:bg-obana-pink hover:text-white transition-colors disabled:opacity-50"
                   >
                     {isNotePending ? "Saving…" : "Add note"}
                   </button>
@@ -462,7 +463,7 @@ export default function BuildABoxTemplate({
           </div>
 
           {/* ── Right Panel: Box Summary (sticky) ── */}
-          <div className="sticky top-[112px] small:top-[168px]">
+          <div id="box-summary" className="sticky top-[112px] small:top-[168px] scroll-mt-28">
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm">
               {/* Header */}
               <div className="px-4 py-3 flex justify-between items-center" style={{ backgroundColor: "#D4A29C" }}>
@@ -504,7 +505,7 @@ export default function BuildABoxTemplate({
                               <span className="text-xs w-4 text-center tabular-nums">{item.quantity}</span>
                               <button onClick={() => updateQty(item.product.id!, 1)} disabled={totalQuantity >= MAX_ITEMS} className="w-5 h-5 rounded-full border border-grey-20 flex items-center justify-center text-grey-50 leading-none text-sm disabled:opacity-40">+</button>
                             </div>
-                            <button onClick={() => removeFromBox(item.product.id!)} className="flex items-center gap-1 text-xs text-grey-40 hover:text-obana-pink transition-colors">
+                            <button onClick={() => removeFromBox(item.product.id!)} className="flex items-center gap-1 text-xs text-grey-40 hover:text-obana-pink-text transition-colors">
                               <CircleXIcon /> Remove
                             </button>
                           </div>
@@ -556,13 +557,37 @@ export default function BuildABoxTemplate({
                     disabled={isCartPending}
                     className="w-full py-3 rounded-full bg-obana-pink text-white text-sm font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity"
                   >
-                    {isCartPending ? "Adding to cart…" : "Add to cart"}
+                    {isCartPending ? "Adding to basket…" : "Add box to basket"}
                   </button>
                 )}
               </div>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Phones: the box summary sits below the product list, so keep progress in view */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 small:hidden border-t border-grey-20 bg-white/95 backdrop-blur px-4 py-3 flex items-center justify-between gap-3"
+        data-testid="box-progress-bar"
+      >
+        <div className="text-sm leading-tight">
+          <p className="font-semibold text-[#101010]">
+            {totalQuantity < MIN_ITEMS
+              ? `${totalQuantity} of ${MIN_ITEMS} chosen`
+              : `${totalQuantity} ${totalQuantity === 1 ? "item" : "items"} in your box`}
+          </p>
+          <p className="text-[#636363]">
+            {totalQuantity > 0 ? fmt(grandTotal) : `Choose at least ${MIN_ITEMS}`}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => document.getElementById("box-summary")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          className="h-11 rounded-full bg-obana-pink px-5 text-sm font-semibold text-white"
+        >
+          View box
+        </button>
       </div>
     </div>
   )

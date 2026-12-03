@@ -1,6 +1,6 @@
 "use client"
 
-import { useId } from "react"
+import { useId, useState } from "react"
 
 export const GIFT_MESSAGE_MAX = 250
 
@@ -23,6 +23,25 @@ export default function GiftMessage({
   const headingId = `${id}-heading`
   const hintId = `${id}-hint`
   const counterId = `${id}-counter`
+  // Collapsed by default: one tap away, without a big empty box in the way.
+  const [open, setOpen] = useState(false)
+  const isOpen = open || value.length > 0
+
+  if (!isOpen) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        disabled={disabled}
+        className="self-start flex items-center gap-2 rounded-full border border-grey-20 bg-white/70 px-5 py-3 text-sm font-semibold text-[#101010] hover:border-obana-pink"
+        data-testid="open-gift-message"
+        aria-expanded={false}
+      >
+        <span aria-hidden="true" className="text-obana-pink-text text-base leading-none">+</span>
+        Add a gift message <span className="font-normal text-[#636363]">(optional)</span>
+      </button>
+    )
+  }
 
   return (
     <section
@@ -36,13 +55,14 @@ export default function GiftMessage({
         Add a gift message <span className="font-normal text-[#636363] text-base">(optional)</span>
       </h2>
       <p id={hintId} className="text-sm text-[#636363] mt-1">
-        Your message is added with this item when you add it to your cart.
+        Your message goes with this gift when you add it to your basket.
       </p>
 
       <label htmlFor={textareaId} className="sr-only">
         Gift message
       </label>
       <textarea
+        autoFocus={open}
         id={textareaId}
         value={value}
         onChange={(e) => onChange(e.target.value.slice(0, GIFT_MESSAGE_MAX))}
