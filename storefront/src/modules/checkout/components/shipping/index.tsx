@@ -20,8 +20,12 @@ type ShippingProps = {
 
 const Shipping: React.FC<ShippingProps> = ({
   cart,
-  availableShippingMethods,
+  availableShippingMethods: allShippingMethods,
 }) => {
+  // Hide options with no price in the customer's currency (they showed as "£NaN")
+  const availableShippingMethods = (allShippingMethods ?? []).filter(
+    (o) => typeof o.amount === "number" && !Number.isNaN(o.amount)
+  )
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
