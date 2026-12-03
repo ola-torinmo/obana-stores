@@ -15,6 +15,8 @@ type CartTotalsProps = {
     shipping_total?: number | null
     shipping_methods?: unknown[] | null
     discount_total?: number | null
+    /** Part of discount_total that came off delivery (e.g. a free-delivery offer) */
+    shipping_discount_total?: number | null
     gift_card_total?: number | null
     currency_code: string
   }
@@ -30,8 +32,13 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
     shipping_total,
     shipping_methods,
     discount_total,
+    shipping_discount_total,
     gift_card_total,
   } = totals
+
+  // Delivery discounts are already reflected in the Delivery line ("Free"),
+  // so only product discounts are listed under "Discount".
+  const productDiscount = Math.max(0, (discount_total ?? 0) - (shipping_discount_total ?? 0))
 
   const itemsSubtotal = item_subtotal ?? subtotal ?? 0
   // Don't show "£0.00" delivery before a delivery method has been chosen.
@@ -46,16 +53,16 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
             {convertToLocale({ amount: itemsSubtotal, currency_code })}
           </span>
         </div>
-        {!!discount_total && (
+        {productDiscount > 0 && (
           <div className="flex items-center justify-between">
             <span>Discount</span>
             <span
               className="text-ui-fg-interactive"
               data-testid="cart-discount"
-              data-value={discount_total || 0}
+              data-value={productDiscount}
             >
               -{" "}
-              {convertToLocale({ amount: discount_total ?? 0, currency_code })}
+              {convertToLocale({ amount: productDiscount, currency_code })}
             </span>
           </div>
         )}
