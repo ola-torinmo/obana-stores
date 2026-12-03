@@ -171,12 +171,22 @@ const Shipping: React.FC<ShippingProps> = ({
                 <Text className="txt-medium-plus text-ui-fg-base mb-1">
                   Method
                 </Text>
-                <Text className="txt-medium text-ui-fg-subtle">
+                <Text className="txt-medium text-ui-fg-subtle" data-testid="delivery-summary-price">
                   {selectedShippingMethod?.name}{" "}
-                  {convertToLocale({
-                    amount: selectedShippingMethod?.amount!,
-                    currency_code: cart?.currency_code,
-                  })}
+                  {/* A free-delivery offer discounts the method to £0 */}
+                  {cart.shipping_total === 0 && (selectedShippingMethod?.amount ?? 0) > 0 ? (
+                    <>
+                      <span className="line-through">
+                        {convertToLocale({ amount: selectedShippingMethod?.amount!, currency_code: cart?.currency_code })}
+                      </span>{" "}
+                      <strong className="text-ui-fg-base">Free</strong>
+                    </>
+                  ) : (
+                    convertToLocale({
+                      amount: selectedShippingMethod?.amount!,
+                      currency_code: cart?.currency_code,
+                    })
+                  )}
                 </Text>
               </div>
             )}

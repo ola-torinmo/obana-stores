@@ -22,6 +22,8 @@ type ProductActionsProps = {
   header?: React.ReactNode
   /** Rendered between the price and the gift message (description, included items) */
   details?: React.ReactNode
+  /** Set when this product has free UK delivery right now */
+  freeDelivery?: { until: string | null } | null
 }
 
 const optionsAsKeymap = (variantOptions: any) => {
@@ -41,6 +43,7 @@ export default function ProductActions({
   disabled,
   header,
   details,
+  freeDelivery,
 }: ProductActionsProps) {
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
@@ -199,6 +202,14 @@ export default function ProductActions({
           className="mt-2 rounded-[16px] bg-white/60 p-4 text-sm text-[#636363] flex flex-col gap-y-1"
           data-testid="delivery-summary"
         >
+          {freeDelivery && (
+            <p className="text-[#101010]" data-testid="free-delivery-note">
+              <span className="font-semibold">Free UK delivery{freeDelivery.until ? ` until ${freeDelivery.until}` : ""}.</span>{" "}
+              <span className="text-[#636363]">
+                Applies when everything in your basket has free delivery. With other items, standard delivery is charged once.
+              </span>
+            </p>
+          )}
           <p>
             <span className="font-semibold text-[#101010]">UK delivery:</span>{" "}
             {STORE_INFO.delivery.standardMethod},{" "}

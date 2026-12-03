@@ -2,6 +2,7 @@ import { Metadata } from "next"
 import { getProductsList } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { isGiftBox } from "@lib/util/product-kind"
+import { getFreeDelivery, offerEnds } from "@lib/data/free-delivery"
 import GrabAndGoTemplate from "@modules/grab-and-go/templates"
 import JournalSection from "@modules/journal/components/journal-section"
 
@@ -33,6 +34,7 @@ export default async function GrabAndGoPage({
     countryCode,
   })
 
+  const fd = await getFreeDelivery()
   const boxes = products.filter(isGiftBox).map((p) => ({
     id: p.id,
     handle: p.handle,
@@ -52,7 +54,7 @@ export default async function GrabAndGoPage({
 
   return (
     <>
-      <GrabAndGoTemplate boxes={boxes} countryCode={countryCode} />
+      <GrabAndGoTemplate boxes={boxes} countryCode={countryCode} freeDelivery={{ ids: fd.product_ids, until: offerEnds(fd.ends_at) }} />
       <JournalSection
         shopCategory="gift-boxes"
         title="Gifting, made simpler"

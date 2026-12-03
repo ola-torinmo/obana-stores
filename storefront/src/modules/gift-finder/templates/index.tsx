@@ -61,7 +61,13 @@ const QUESTIONS: {
 
 const money = (n: number) => `£${n.toFixed(2)}`
 
-export default function GiftFinderTemplate({ products }: { products: ProductInput[] }) {
+export default function GiftFinderTemplate({
+  products,
+  freeDelivery,
+}: {
+  products: ProductInput[]
+  freeDelivery?: { ids: string[]; until: string | null }
+}) {
   const [answers, setAnswers] = useState<Answers>({
     recipient: null,
     occasion: null,
@@ -204,6 +210,12 @@ export default function GiftFinderTemplate({ products }: { products: ProductInpu
                       <span className="text-base text-[#101010] whitespace-nowrap">{money(r.price)}</span>
                     </div>
                     <ul className="text-sm text-[#636363] flex flex-col gap-1" aria-label="Why we suggest this">
+                      {freeDelivery?.ids.includes(r.product.id ?? "") && (
+                        <li className="flex gap-2 text-[#101010]">
+                          <span aria-hidden="true" className="text-obana-pink">✓</span>
+                          Free UK delivery{freeDelivery.until ? ` until ${freeDelivery.until}` : ""} when ordered on its own
+                        </li>
+                      )}
                       {r.reasons.map((why) => (
                         <li key={why} className="flex gap-2">
                           <span aria-hidden="true" className="text-obana-pink">✓</span>

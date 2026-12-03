@@ -17,5 +17,6 @@ export async function POST(req: NextRequest) {
   if (!ok) return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
 
   revalidateTag("journal")
+  revalidateTag("free-delivery")
   return NextResponse.json({ revalidated: true })
 }

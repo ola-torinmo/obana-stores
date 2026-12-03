@@ -2,6 +2,7 @@ import { Metadata } from "next"
 import { getProductsList } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import GiftFinderTemplate from "@modules/gift-finder/templates"
+import { getFreeDelivery, offerEnds } from "@lib/data/free-delivery"
 
 export const metadata: Metadata = {
   title: "Gift Finder: Find the Right Gift | The Obana Company",
@@ -49,5 +50,6 @@ export default async function GiftFinderPage({
     })),
   }))
 
-  return <GiftFinderTemplate products={slim} />
+  const fd = await getFreeDelivery()
+  return <GiftFinderTemplate products={slim} freeDelivery={{ ids: fd.product_ids, until: offerEnds(fd.ends_at) }} />
 }

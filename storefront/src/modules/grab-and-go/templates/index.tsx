@@ -62,7 +62,15 @@ const FAQS: FaqItem[] = [
   },
 ]
 
-export default function GrabAndGoTemplate({ boxes, countryCode }: { boxes: Box[]; countryCode: string }) {
+export default function GrabAndGoTemplate({
+  boxes,
+  countryCode,
+  freeDelivery,
+}: {
+  boxes: Box[]
+  countryCode: string
+  freeDelivery?: { ids: string[]; until: string | null }
+}) {
   const [recipient, setRecipient] = useState<Recipient | null>(null)
   const [occasion, setOccasion] = useState<Occasion | null>(null)
   const [budget, setBudget] = useState<Budget | null>(null)
@@ -199,7 +207,12 @@ export default function GrabAndGoTemplate({ boxes, countryCode }: { boxes: Box[]
                     <dt className="font-semibold text-[#101010]">Personalise</dt>
                     <dd className="text-[#636363]">Add your own gift message</dd>
                     <dt className="font-semibold text-[#101010]">Delivery</dt>
-                    <dd className="text-[#636363]">UK, {STORE_INFO.delivery.standardMethod} ({STORE_INFO.delivery.standardEstimate}). Cost shown at checkout.</dd>
+                    <dd className="text-[#636363]">
+                      {freeDelivery?.ids.includes(b.id) ? (
+                        <><strong className="text-[#101010]">Free UK delivery{freeDelivery.until ? ` until ${freeDelivery.until}` : ""}</strong> when ordered on its own (with other items, standard delivery is charged once). </>
+                      ) : null}
+                      UK, {STORE_INFO.delivery.standardMethod} ({STORE_INFO.delivery.standardEstimate}). Cost shown at checkout.
+                    </dd>
                   </dl>
                   {b.description && (
                     <details className="group rounded-[16px] bg-white p-4">
