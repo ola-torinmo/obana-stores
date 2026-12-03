@@ -65,7 +65,7 @@ const ImageOrPlaceholder = ({
       src={image}
       alt=""
       // contain: show packshots whole (they were cropped mid-label)
-      className="absolute inset-0 object-contain object-center p-3"
+      className={`absolute inset-0 object-contain object-center ${size === "square" ? "" : "p-3"}`}
       draggable={false}
       quality={75}
       sizes={IMAGE_SIZES[size || "small"]}
