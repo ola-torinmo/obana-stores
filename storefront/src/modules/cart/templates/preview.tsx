@@ -1,63 +1,17 @@
-"use client"
-
-import { Fragment } from "react"
-import repeat from "@lib/util/repeat"
-import { groupLineItems } from "@lib/util/gift-box"
-import GiftBoxHeader from "@modules/cart/components/gift-box-header"
 import { HttpTypes } from "@medusajs/types"
-import { Table, clx } from "@medusajs/ui"
-
-import Item from "@modules/cart/components/item"
-import SkeletonLineItem from "@modules/skeletons/components/skeleton-line-item"
+import BasketList from "@modules/cart/components/basket-list"
 
 type ItemsTemplateProps = {
   items?: HttpTypes.StoreCartLineItem[]
+  currencyCode?: string
 }
 
-const ItemsPreviewTemplate = ({ items }: ItemsTemplateProps) => {
-  const hasOverflow = items && items.length > 4
-
+/** Compact basket contents for the checkout's order summary. */
+const ItemsPreviewTemplate = ({ items, currencyCode = "gbp" }: ItemsTemplateProps) => {
+  if (!items?.length) return null
   return (
-    <div
-      className={clx({
-        "pl-[1px]  overflow-y-scroll overflow-x-hidden no-scrollbar max-h-[420px]":
-          hasOverflow,
-      })}
-    >
-      <Table>
-        <Table.Body data-testid="items-table">
-          {items
-            ? (() => {
-                const sorted = [...items].sort((a, b) =>
-                  (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
-                )
-                const { boxes, standalone } = groupLineItems(sorted)
-                return (
-                  <>
-                    {boxes.map((box, i) => (
-                      <Fragment key={box.boxId}>
-                        <GiftBoxHeader
-                          index={i}
-                          message={box.message}
-                          itemCount={box.items.length}
-                          colSpan={3}
-                        />
-                        {box.items.map((item) => (
-                          <Item key={item.id} item={item} type="preview" />
-                        ))}
-                      </Fragment>
-                    ))}
-                    {standalone.map((item) => (
-                      <Item key={item.id} item={item} type="preview" />
-                    ))}
-                  </>
-                )
-              })()
-            : repeat(5).map((i) => {
-                return <SkeletonLineItem key={i} />
-              })}
-        </Table.Body>
-      </Table>
+    <div className={items.length > 5 ? "max-h-[420px] overflow-y-auto pr-1" : ""}>
+      <BasketList items={items} currencyCode={currencyCode} variant="compact" />
     </div>
   )
 }

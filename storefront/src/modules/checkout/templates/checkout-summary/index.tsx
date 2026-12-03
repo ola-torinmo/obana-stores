@@ -11,7 +11,7 @@ const CheckoutSummary = ({ cart }: { cart: any }) => {
         <h2 id="order-summary-heading" className="font-heading font-bold text-[24px] leading-tight text-[#101010]">
           Your order
         </h2>
-        <ItemsPreviewTemplate items={cart?.items} />
+        <ItemsPreviewTemplate items={cart?.items} currencyCode={cart?.currency_code} />
         <CartTotals totals={cart} />
         <DiscountCode cart={cart} />
       </div>
