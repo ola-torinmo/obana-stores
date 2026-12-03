@@ -12,8 +12,7 @@ import Spinner from "@modules/common/icons/spinner"
 import Thumbnail from "@modules/products/components/thumbnail"
 
 /**
- * One basket line as a plain list row (not a table row: browsers "repair"
- * table markup during hydration, which was reordering basket rows).
+ * One basket line as a list row.
  * "full" = basket page with quantity controls; "compact" = checkout summary.
  */
 export default function BasketLine({

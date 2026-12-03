@@ -17,7 +17,11 @@ export default function BasketList({
   currencyCode: string
   variant?: "full" | "compact"
 }) {
-  const sorted = [...items].sort((a, b) => ((a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1))
+  // Own copies, not the cart's objects: the order summary (a client component)
+  // also receives the cart, and React de-duplicates shared objects as path
+  // references into it. In the browser those references resolved to the
+  // wrong lines (hydration error #418, products shuffled between cards).
+  const sorted = items.map((item) => structuredClone(item)).sort((a, b) => ((a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1))
   const { boxes, standalone } = groupLineItems(sorted)
   const card =
     variant === "full"
