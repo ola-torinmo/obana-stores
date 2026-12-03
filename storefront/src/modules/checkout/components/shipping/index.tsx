@@ -8,7 +8,7 @@ import Divider from "@modules/common/components/divider"
 import Radio from "@modules/common/components/radio"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { setShippingMethod } from "@lib/data/cart"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
@@ -58,6 +58,21 @@ const Shipping: React.FC<ShippingProps> = ({
   useEffect(() => {
     setError(null)
   }, [isOpen])
+
+  // Only one way to deliver? Choose it for the customer and move straight on
+  // to payment. (If they come back with "Edit", they can still see it.)
+  const autoChosen = useRef(false)
+  useEffect(() => {
+    if (!isOpen || autoChosen.current) return
+    if ((availableShippingMethods?.length ?? 0) !== 1) return
+    if ((cart.shipping_methods?.length ?? 0) > 0) return
+    autoChosen.current = true
+    setIsLoading(true)
+    setShippingMethod({ cartId: cart.id, shippingMethodId: availableShippingMethods![0].id })
+      .then(() => router.push(pathname + "?step=payment", { scroll: false }))
+      .catch((err) => setError(err.message))
+      .finally(() => setIsLoading(false))
+  }, [isOpen, availableShippingMethods, cart.id, cart.shipping_methods, pathname, router])
 
   return (
     <div className="bg-obana-cream">
