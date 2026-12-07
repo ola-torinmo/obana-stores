@@ -35,7 +35,7 @@ export default function NewsletterSignup({ source = "journal", compact = false }
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="h-12 flex-1 rounded-full border border-grey-20 bg-white px-5 text-base focus:outline-none focus:ring-2 focus:ring-obana-pink"
+              className="h-12 small:flex-1 rounded-full border border-grey-20 bg-white px-5 text-base focus:outline-none focus:ring-2 focus:ring-obana-pink"
             />
             <button
               type="submit"

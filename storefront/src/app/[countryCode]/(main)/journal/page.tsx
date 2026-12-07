@@ -48,7 +48,7 @@ export default async function JournalHome({
           type="search"
           defaultValue={query}
           placeholder="Search the Journal, e.g. hospital bag"
-          className="h-12 flex-1 rounded-full border border-grey-20 bg-white px-5 text-base focus:outline-none focus:ring-2 focus:ring-obana-pink"
+          className="h-12 small:flex-1 rounded-full border border-grey-20 bg-white px-5 text-base focus:outline-none focus:ring-2 focus:ring-obana-pink"
         />
         {category && <input type="hidden" name="category" value={category} />}
         <button type="submit" className="h-12 rounded-full bg-obana-pink px-7 text-sm font-semibold text-white hover:opacity-90">Search</button>

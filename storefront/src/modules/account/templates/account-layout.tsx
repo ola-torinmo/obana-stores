@@ -1,6 +1,6 @@
 import React from "react"
 
-import UnderlineLink from "@modules/common/components/interactive-link"
+import { STORE_INFO } from "@lib/store-info"
 
 import AccountNav from "../components/account-nav"
 import { HttpTypes } from "@medusajs/types"
@@ -25,14 +25,18 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
           <div>
             <h3 className="text-xl-semi mb-4">Got questions?</h3>
             <span className="txt-medium">
-              You can find frequently asked questions and answers on our
-              customer service page.
+              Message us on WhatsApp and we&apos;ll be happy to help.
             </span>
           </div>
           <div>
-            <UnderlineLink href="/customer-service">
-              Customer Service
-            </UnderlineLink>
+            <a
+              href={STORE_INFO.contact.whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block py-2 text-obana-pink-text underline underline-offset-4"
+            >
+              WhatsApp {STORE_INFO.contact.whatsappDisplay}
+            </a>
           </div>
         </div>
       </div>

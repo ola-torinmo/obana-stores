@@ -138,7 +138,7 @@ async function ReadMoreFromJummie() {
         </ul>
       ) : (
         <p className="mt-4 text-base text-[#636363] max-w-2xl">
-          Jummie&apos;s notes will appear here in <LocalizedClientLink href="/journal/category/a-note-from-jummie" className="text-obana-pink-text underline underline-offset-4">A Note from Jummie</LocalizedClientLink>.
+          Jummie&apos;s notes will appear here.
           Until then, there&apos;s plenty to read in <LocalizedClientLink href="/journal" className="text-obana-pink-text underline underline-offset-4">The Obana Journal</LocalizedClientLink>.
         </p>
       )}

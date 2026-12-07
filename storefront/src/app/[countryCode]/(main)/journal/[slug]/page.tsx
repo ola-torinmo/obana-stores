@@ -22,8 +22,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return { title: "Article not found | The Obana Journal" }
   const a = data.article
   const url = `${getBaseURL()}/${countryCode}/journal/${a.slug}`
+  const title = a.seo_title || a.title
   return {
-    title: `${a.seo_title || a.title} | The Obana Journal`,
+    // Some SEO titles already end with the Journal's name
+    title: title.includes("The Obana Journal") ? title : `${title} | The Obana Journal`,
     description: a.seo_description || a.summary || undefined,
     alternates: { canonical: url },
     openGraph: {

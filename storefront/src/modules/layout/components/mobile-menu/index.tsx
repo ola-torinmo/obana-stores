@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { createPortal } from "react-dom"
 import { usePathname } from "next/navigation"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { GIFT_FINDER_LINK, NAV_LINKS } from "@modules/layout/components/nav-links"
@@ -45,16 +46,20 @@ export default function MobileMenu() {
 
       {isOpen && (
         <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 z-40 medium:hidden"
-            onClick={() => setIsOpen(false)}
-          />
+          {/* Backdrop. In a portal because the header's blur would otherwise
+              shrink it to the header, so taps outside the menu missed it */}
+          {createPortal(
+            <div
+              className="fixed inset-0 z-40 medium:hidden"
+              onClick={() => setIsOpen(false)}
+            />,
+            document.body
+          )}
 
           {/* Dropdown panel */}
           <div
             id="mobile-nav-menu"
-            className="fixed top-[88px] left-4 right-4 z-50 medium:hidden bg-white/90 backdrop-blur-md rounded-[28px] shadow-lg overflow-hidden"
+            className="fixed top-[88px] left-4 right-4 z-50 medium:hidden bg-white rounded-[28px] shadow-lg overflow-hidden"
           >
             <nav aria-label="Mobile" className="flex flex-col divide-y divide-grey-20 py-2">
               <LocalizedClientLink
