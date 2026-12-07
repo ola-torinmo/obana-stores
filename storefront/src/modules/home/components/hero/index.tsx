@@ -31,7 +31,7 @@ const Hero = () => {
         <div className="mt-3 flex flex-col small:flex-row items-center gap-3">
           <LocalizedClientLink
             href="/gift-finder"
-            className="bg-obana-pink hover:bg-obana-mauve text-white font-semibold px-7 h-[50px] rounded-full transition-colors duration-200 text-sm flex items-center justify-center tracking-[-0.5%] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="bg-obana-pink hover:bg-obana-mauve text-[#101010] font-semibold px-7 h-[50px] rounded-full transition-colors duration-200 text-sm flex items-center justify-center tracking-[-0.5%] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             data-testid="hero-find-gift"
           >
             Find your perfect gift

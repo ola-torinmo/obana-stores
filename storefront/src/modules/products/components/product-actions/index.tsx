@@ -204,7 +204,7 @@ export default function ProductActions({
             onClick={handleAddToCart}
             disabled={!inStock || !selectedVariant || !!disabled || isAdding}
             variant="primary"
-            className="mt-6 w-full h-[50px] rounded-full !bg-obana-pink !border-obana-pink !shadow-none text-white text-base font-normal hover:!opacity-90 disabled:!opacity-50"
+            className="mt-6 w-full h-[50px] rounded-full !bg-obana-pink !text-[#101010] !border-obana-pink !shadow-none text-base font-normal hover:!opacity-90 disabled:!opacity-50"
             isLoading={isAdding}
             data-testid="add-product-button"
           >
@@ -245,7 +245,7 @@ export default function ProductActions({
               type="button"
               onClick={handleAddToCart}
               disabled={!inStock || !!disabled || isAdding}
-              className="h-11 flex-shrink-0 rounded-full bg-obana-pink px-5 text-sm font-semibold text-white disabled:opacity-50"
+              className="h-11 flex-shrink-0 rounded-full bg-obana-pink px-5 text-sm font-semibold text-[#101010] disabled:opacity-50"
             >
               {!inStock ? "Out of stock" : isAdding ? "Adding…" : added ? "Added ✓" : "Add to basket"}
             </button>

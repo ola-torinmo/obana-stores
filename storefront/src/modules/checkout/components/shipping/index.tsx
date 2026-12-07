@@ -154,7 +154,7 @@ const Shipping: React.FC<ShippingProps> = ({
 
           <Button
             size="large"
-            className="mt-6 bg-obana-pink"
+            className="mt-6 bg-obana-pink enabled:!text-[#101010]"
             onClick={handleSubmit}
             isLoading={isLoading}
             disabled={!cart.shipping_methods?.[0]}

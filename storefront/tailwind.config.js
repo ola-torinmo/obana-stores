@@ -35,10 +35,10 @@ module.exports = {
           90: "#111827",
         },
         obana: {
-          // Dark enough for white button text to be readable (WCAG AA); was #FF67B3.
-          pink: "#D92B84",
+          pink: "#FF67B3",
           // Darker brand pink for TEXT (links, labels): readable on cream (WCAG AA).
-          // Keep "pink" for buttons, badges and backgrounds.
+          // Keep "pink" for buttons, badges and backgrounds, with dark text
+          // (#101010) on top: white is too hard to read on it.
           "pink-text": "#B0307A",
           "pink-light": "#F2A0B8",
           

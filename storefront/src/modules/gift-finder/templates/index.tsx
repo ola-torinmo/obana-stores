@@ -126,7 +126,7 @@ export default function GiftFinderTemplate({
                       htmlFor={id}
                       className={`cursor-pointer rounded-full border px-4 py-2.5 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-obana-pink ${
                         checked
-                          ? "bg-obana-pink border-obana-pink text-white"
+                          ? "bg-obana-pink border-obana-pink text-[#101010]"
                           : "bg-white/70 border-grey-20 text-[#101010] hover:border-obana-pink"
                       }`}
                     >
@@ -180,7 +180,7 @@ export default function GiftFinderTemplate({
               </p>
               <LocalizedClientLink
                 href={`/build-a-box?add=${box.items.map((i) => i.handle).join(",")}`}
-                className="mt-4 inline-flex h-11 items-center rounded-full bg-obana-pink px-6 text-sm font-semibold text-white hover:opacity-90"
+                className="mt-4 inline-flex h-11 items-center rounded-full bg-obana-pink px-6 text-sm font-semibold text-[#101010] hover:opacity-90"
               >
                 Start with these in Build a box
               </LocalizedClientLink>
@@ -236,7 +236,7 @@ export default function GiftFinderTemplate({
                     </ul>
                     <LocalizedClientLink
                       href={`/products/${r.product.handle}`}
-                      className="mt-auto inline-flex h-10 items-center justify-center rounded-full border border-obana-pink px-5 text-sm text-obana-pink-text hover:bg-obana-pink hover:text-white"
+                      className="mt-auto inline-flex h-10 items-center justify-center rounded-full border border-obana-pink px-5 text-sm text-obana-pink-text hover:bg-obana-pink hover:text-[#101010]"
                     >
                       View details
                     </LocalizedClientLink>
@@ -254,7 +254,7 @@ export default function GiftFinderTemplate({
           <button
             type="button"
             onClick={() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            className="w-full h-12 rounded-full bg-obana-pink text-sm font-semibold text-white shadow-md"
+            className="w-full h-12 rounded-full bg-obana-pink text-sm font-semibold text-[#101010] shadow-md"
             data-testid="gf-see-results"
           >
             See {results.length} {results.length === 1 ? "suggestion" : "suggestions"} ↓

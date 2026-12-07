@@ -37,7 +37,7 @@ export default function Founder() {
           </div>
           <LocalizedClientLink
             href="/about"
-            className="mt-8 inline-flex h-11 items-center rounded-full border border-obana-pink px-6 text-sm font-semibold text-obana-pink-text hover:bg-obana-pink hover:text-white"
+            className="mt-8 inline-flex h-11 items-center rounded-full border border-obana-pink px-6 text-sm font-semibold text-obana-pink-text hover:bg-obana-pink hover:text-[#101010]"
           >
             Read Jummie&apos;s story
           </LocalizedClientLink>

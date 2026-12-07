@@ -51,13 +51,13 @@ export default async function JournalHome({
           className="h-12 small:flex-1 rounded-full border border-grey-20 bg-white px-5 text-base focus:outline-none focus:ring-2 focus:ring-obana-pink"
         />
         {category && <input type="hidden" name="category" value={category} />}
-        <button type="submit" className="h-12 rounded-full bg-obana-pink px-7 text-sm font-semibold text-white hover:opacity-90">Search</button>
+        <button type="submit" className="h-12 rounded-full bg-obana-pink px-7 text-sm font-semibold text-[#101010] hover:opacity-90">Search</button>
       </form>
 
       <nav aria-label="Journal categories" className="mt-6 flex flex-wrap gap-2">
         <LocalizedClientLink
           href="/journal"
-          className={`rounded-full border px-4 py-2 text-sm ${!category ? "bg-obana-pink border-obana-pink text-white" : "border-grey-20 bg-white/70 text-[#101010] hover:border-obana-pink"}`}
+          className={`rounded-full border px-4 py-2 text-sm ${!category ? "bg-obana-pink border-obana-pink text-[#101010]" : "border-grey-20 bg-white/70 text-[#101010] hover:border-obana-pink"}`}
         >
           All
         </LocalizedClientLink>
@@ -66,7 +66,7 @@ export default async function JournalHome({
             key={c.id}
             href={`/journal?category=${c.handle}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
             aria-current={category === c.handle ? "page" : undefined}
-            className={`rounded-full border px-4 py-2 text-sm ${category === c.handle ? "bg-obana-pink border-obana-pink text-white" : "border-grey-20 bg-white/70 text-[#101010] hover:border-obana-pink"}`}
+            className={`rounded-full border px-4 py-2 text-sm ${category === c.handle ? "bg-obana-pink border-obana-pink text-[#101010]" : "border-grey-20 bg-white/70 text-[#101010] hover:border-obana-pink"}`}
           >
             {c.name}
             {c.article_count > 0 && <span className="ml-1 opacity-70">({c.article_count})</span>}

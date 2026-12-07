@@ -48,7 +48,7 @@ export default async function Nav() {
           <div className="flex items-center gap-x-4 justify-self-end text-[#636363]">
             <LocalizedClientLink
               href={GIFT_FINDER_LINK.href}
-              className="hidden small:inline-flex h-10 items-center rounded-full bg-obana-pink px-5 text-sm font-semibold text-white hover:opacity-90 whitespace-nowrap"
+              className="hidden small:inline-flex h-10 items-center rounded-full bg-obana-pink px-5 text-sm font-semibold text-[#101010] hover:opacity-90 whitespace-nowrap"
               data-testid="nav-gift-finder"
             >
               {GIFT_FINDER_LINK.label}

@@ -82,7 +82,7 @@ const NurseryBanner = () => {
           </p>
           <LocalizedClientLink
             href={slide.href}
-            className="mt-1 bg-obana-pink hover:bg-obana-mauve text-white font-semibold px-7 py-2.5 small:px-8 small:py-3 rounded-full transition-colors duration-200 text-sm"
+            className="mt-1 bg-obana-pink hover:bg-obana-mauve text-[#101010] font-semibold px-7 py-2.5 small:px-8 small:py-3 rounded-full transition-colors duration-200 text-sm"
           >
             {slide.cta}
           </LocalizedClientLink>
