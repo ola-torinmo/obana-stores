@@ -291,12 +291,21 @@ export async function removeGiftCard(
 export async function submitPromotionForm(
   currentState: unknown,
   formData: FormData
-) {
-  const code = formData.get("code") as string
+): Promise<string | null> {
+  const code = formData.get("code")?.toString().trim()
+  if (!code) {
+    return null
+  }
+
+  // Return the message rather than throwing: an error thrown from a server
+  // action replaces the whole checkout with an error page.
   try {
     await applyPromotions([code])
+    return null
   } catch (e: any) {
-    return e.message
+    return /invalid/i.test(e.message)
+      ? "That discount code isn't valid. Please check it and try again."
+      : "Sorry, we couldn't apply that code. Please try again."
   }
 }
 
