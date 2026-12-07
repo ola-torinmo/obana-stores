@@ -1,0 +1,188 @@
+{
+  "categories": [
+    {
+      "id": "thoughtful-gifting",
+      "name": "Thoughtful Gifting",
+      "handle": "thoughtful-gifting",
+      "description": "Gift ideas that are genuinely useful and feel personal."
+    },
+    {
+      "id": "the-obana-experience",
+      "name": "The Obana Experience",
+      "handle": "the-obana-experience",
+      "description": "How our gift boxes, Build a box and Grab & Go work."
+    }
+  ],
+  "articles": [
+    {
+      "id": "five-thoughtful-gifts-for-a-new-mum",
+      "title": "Five Thoughtful Gifts for a New Mum",
+      "slug": "five-thoughtful-gifts-for-a-new-mum",
+      "summary": "Gifts that say \"I'm thinking of you\" to the mum herself, not only the baby. Practical, kind ideas for every budget.",
+      "cover_image_url": "https://pub-84e9e3beaf054daa8c741f6d0d8b4347.r2.dev/warm_mama_self_care_gift_box_under_1MB-01M87B0Q6MJY42VMZQGE954MXR.jpg",
+      "cover_image_alt": "A gift box with hot chocolate, a mug, cosy socks and self-care treats",
+      "published_at": "2026-12-07T20:09:00.000Z",
+      "updated_at": "2026-12-07T20:09:00.000Z",
+      "featured": true,
+      "seo_title": "Five Thoughtful Gifts for a New Mum | The Obana Journal",
+      "seo_description": "Thoughtful, practical gift ideas for a new mum herself, not just the baby, at every budget.",
+      "tags": [
+        "new mum gifts",
+        "gift ideas",
+        "postpartum"
+      ],
+      "product_handles": [
+        "therapy-pad",
+        "photo-frame",
+        "feeding-bag",
+        "christmas-bump-box"
+      ],
+      "sources": [],
+      "reading_minutes": 2,
+      "reviewed": null,
+      "category": {
+        "id": "thoughtful-gifting",
+        "name": "Thoughtful Gifting",
+        "handle": "thoughtful-gifting"
+      },
+      "author": {
+        "name": "The Obana Team",
+        "handle": "obana-team",
+        "role": "Editorial team",
+        "avatar_url": null,
+        "bio": "The team behind The Obana Company, writing practical, kind guides for mums-to-be, new mums and the people who love them."
+      },
+      "shop_category_handles": [
+        "gift-boxes"
+      ],
+      "body": "When a friend, sister or partner has a baby, it's natural to reach for tiny clothes and soft toys. They're lovely, and the baby will probably receive plenty. A gift for the mum herself can mean even more. It says: I see you, and I know this is a big moment for you too.\n\nHere are five ideas that are thoughtful without being complicated.\n\n## 1. Something that makes rest a little easier\n\nThe first weeks are tiring in a way that's hard to describe until you're in it. Anything that makes resting more comfortable is a kind gift: a soft blanket for the sofa, cosy socks, or a warm or cool pad for aching moments. The best rest gifts are the ones she can use with one hand while holding a baby in the other.\n\n## 2. A way to keep the essentials together\n\nNew mums carry a lot: nappies, wipes, muslins, a drink, a snack, a phone, and often a breast pump or bottles. A well-organised bag or a nappy caddy that moves from room to room saves a surprising number of trips up and down the stairs. It's a practical gift that gets used every single day.\n\n## 3. A keepsake for the memories\n\nThe days are long but the weeks go quickly. A photo frame for that first family picture, or a small memory book, gives her a way to hold on to moments she might otherwise be too tired to record. Add a note with the date and a few words about the day you first met the baby.\n\n## 4. A box of small comforts, put together for her\n\nA gift box takes the guesswork out of choosing. A good one feels personal and covers several needs at once: something warming, something soothing, something just for her. You can choose a ready-made box, or build your own and choose each item yourself. Both work. It depends on how much time you have and how well you know what she'd like.\n\n## 5. Your time, in writing\n\nSome of the most valued gifts cost nothing. Write a card with a specific promise: \"I'll bring dinner on Thursday\", \"I'll walk the baby for an hour on Saturday so you can sleep\", \"I'll do a supermarket run whenever you message me\". Specific offers are easier to accept than \"let me know if you need anything\".\n\n## A few gentle tips\n\n- **Ask before visiting**, and keep visits short unless you're invited to stay.\n- **Avoid gifts that come with pressure**, such as \"bounce back\" products or anything that comments on her body.\n- **Think about her feeding choices.** Every family's feeding journey is different, so if you're unsure, choose something that's useful whatever she decides.\n- **Include a note.** A few honest, warm words are often the part people keep.\n\n## In short\n\nThe best gifts for a new mum make her days a little easier, give her a moment that's just for her, or show that someone has thought about her specifically. You don't need to spend a lot. You need to think about her."
+    },
+    {
+      "id": "how-to-create-the-perfect-personalised-gift-box",
+      "title": "How to Create the Perfect Personalised Gift Box",
+      "slug": "how-to-create-the-perfect-personalised-gift-box",
+      "summary": "A simple way to build a gift box that feels personal: start with the person, choose a mix of useful and comforting things, and finish with a note.",
+      "cover_image_url": "https://pub-84e9e3beaf054daa8c741f6d0d8b4347.r2.dev/jess-bailey-oE99v6kcxV4-unsplash-01KQX3YN58BHBPJVJWKAPD9XPX.jpg",
+      "cover_image_alt": "A beautifully wrapped gift box with ribbon",
+      "published_at": "2026-12-07T20:08:00.000Z",
+      "updated_at": "2026-12-07T20:08:00.000Z",
+      "featured": false,
+      "seo_title": "How to Build a Personalised Gift Box | The Obana Journal",
+      "seo_description": "A simple, step-by-step way to build a personalised gift box for a mum-to-be, new mum or new baby that feels truly thoughtful.",
+      "tags": [
+        "build a box",
+        "personalised gifts",
+        "gift box"
+      ],
+      "product_handles": [
+        "baby-blanket",
+        "photo-frame",
+        "nipple-cream",
+        "storage-bags"
+      ],
+      "sources": [],
+      "reading_minutes": 2,
+      "reviewed": null,
+      "category": {
+        "id": "the-obana-experience",
+        "name": "The Obana Experience",
+        "handle": "the-obana-experience"
+      },
+      "author": {
+        "name": "The Obana Team",
+        "handle": "obana-team",
+        "role": "Editorial team",
+        "avatar_url": null,
+        "bio": "The team behind The Obana Company, writing practical, kind guides for mums-to-be, new mums and the people who love them."
+      },
+      "shop_category_handles": [
+        "gift-boxes"
+      ],
+      "body": "A personalised gift box is a lovely way to show someone you've thought about them, not just about the occasion. It doesn't need to be expensive or elaborate. It needs to feel like it was chosen for her.\n\nHere's a simple way to put one together.\n\n## Start with the person, not the products\n\nBefore you choose anything, think about who you're giving to and where she is right now.\n\n- **Is she expecting?** Comfort and gentle preparation are often welcome.\n- **Has she just had her baby?** Rest, recovery and everyday practicality matter most.\n- **Is the gift really for the baby?** Soft, useful things are better than lots of tiny outfits she'll only wear once.\n- **What do you know about her?** A favourite colour, a love of tea, a tendency to forget to look after herself.\n\nWrite one sentence that describes what you'd like the gift to say. For example: \"I want her to feel looked after\", or \"I want this to make the first weeks easier\". Use it to guide every choice.\n\n## Choose a balance\n\nThe boxes that feel most thoughtful usually mix three kinds of things:\n\n1. **Something useful** that solves a real, everyday problem.\n2. **Something comforting** that's just for her.\n3. **Something lasting**, like a keepsake for the memories.\n\nFour to seven items is plenty. A smaller box of well-chosen things feels more personal than a big box of random ones.\n\n## Think about practicality\n\n- **Keep it easy to use.** One-handed, easy to open and easy to clean are all good signs.\n- **Avoid anything with a \"should\".** Gifts that suggest she ought to look or feel a certain way can land badly.\n- **Don't assume.** Feeding choices, birth experiences and family set-ups all vary. If you're unsure, choose things that are useful for everyone.\n\n## Choose the wrapping\n\nPresentation matters more than it might seem. Opening a beautifully wrapped box is part of the gift. Choose packaging that suits her style: calm and natural, bright and cheerful, or simple and elegant.\n\n## Finish with a note\n\nThe note is often the part people keep. It doesn't need to be long. Try:\n\n- what you admire about her\n- a memory you share\n- a specific offer of help (\"I'll bring dinner on Tuesday\")\n- a simple \"thinking of you, always\"\n\n## How Build a box works at Obana\n\nWith our Build a box, you choose each item yourself, pick the wrapping and add your personal note. Everything is gathered into one box, and your note travels with your order so it reaches her with the gift. You'll see the full price, including wrapping, before you add it to your basket.\n\nIf you'd rather not choose every item, our Grab & Go gift boxes are ready-made, and you can still add a personal message.\n\n## In short\n\n- Start with who she is and what you want the gift to say.\n- Mix something useful, something comforting and something lasting.\n- Keep it practical and pressure-free.\n- Finish with a short, honest note."
+    },
+    {
+      "id": "thoughtful-baby-shower-gifts-for-every-budget",
+      "title": "Thoughtful Baby Shower Gifts for Every Budget",
+      "slug": "thoughtful-baby-shower-gifts-for-every-budget",
+      "summary": "Baby shower gift ideas that are genuinely useful, from small touches under £10 to gifts to share with friends.",
+      "cover_image_url": "https://pub-84e9e3beaf054daa8c741f6d0d8b4347.r2.dev/bb-01KPGXCVC3WC38JN7DW42Y29T2.jpg",
+      "cover_image_alt": "A soft baby blanket with a sweet bear pattern",
+      "published_at": "2026-12-07T20:07:00.000Z",
+      "updated_at": "2026-12-07T20:07:00.000Z",
+      "featured": false,
+      "seo_title": "Baby Shower Gift Ideas for Every Budget | The Obana Journal",
+      "seo_description": "Thoughtful, genuinely useful baby shower gifts at every budget, plus tips for gifts that parents actually use.",
+      "tags": [
+        "baby shower",
+        "gift ideas",
+        "budget gifts"
+      ],
+      "product_handles": [
+        "baby-brush-set",
+        "baby-blanket",
+        "storage-bags",
+        "photo-frame",
+        "feeding-bag"
+      ],
+      "sources": [],
+      "reading_minutes": 3,
+      "reviewed": null,
+      "category": {
+        "id": "thoughtful-gifting",
+        "name": "Thoughtful Gifting",
+        "handle": "thoughtful-gifting"
+      },
+      "author": {
+        "name": "The Obana Team",
+        "handle": "obana-team",
+        "role": "Editorial team",
+        "avatar_url": null,
+        "bio": "The team behind The Obana Company, writing practical, kind guides for mums-to-be, new mums and the people who love them."
+      },
+      "shop_category_handles": [
+        "gift-boxes"
+      ],
+      "body": "Baby showers are a joyful chance to celebrate someone before their baby arrives. They can also leave guests wondering what to bring. Will she already have it? Is it useful? Does it need to be expensive?\n\nThe truth is that the most appreciated gifts are often the simplest: useful, well made and chosen with care. Here are ideas for every budget.\n\n## Small and thoughtful: under £10\n\nA small gift can still feel special, especially with a handwritten note.\n\n- **A baby comb and brush set.** Gentle, useful from the start and a lovely keepsake.\n- **A soft baby blanket.** You can never have too many for the pram, the car seat or the floor.\n- **Practical feeding extras**, such as storage bags. They're the sort of thing parents don't always think to buy themselves.\n\n**Tip:** Pair a small gift with a voucher for your time, like \"One evening of babysitting\" or \"One home-cooked dinner\".\n\n## A little more: £10 to £30\n\n- **A keepsake photo frame** for the first family picture.\n- **A practical bag** that keeps feeding or changing essentials organised.\n- **Comfort items for the parent-to-be**, not just the baby. These are often the most remembered.\n\n## Going together: £30 and above\n\nIf a few friends want to club together, consider:\n\n- **a ready-made gift box** that covers several needs at once\n- **a box you build together**, with each person choosing an item and writing a line in the card\n\nGroup gifts mean the parents receive something more substantial, rather than several small things they may not need.\n\n## What parents often say they're grateful for\n\n- Things for **the parent, not only the baby**.\n- **Practical items** that make everyday tasks easier.\n- **Bigger sizes of clothes**, such as 3–6 or 6–12 months, because babies outgrow newborn clothes very quickly.\n- **No-pressure gifts.** Nothing that suggests how they \"should\" parent.\n\n## A few things to check\n\n- **Is there a gift list?** If so, it's there to help, so it's fine to use it.\n- **Avoid making assumptions** about feeding, sleeping arrangements or parenting style. Families make different choices.\n- **Keep the receipt** where possible, or choose something easy to exchange.\n\n## Gifts that last beyond the first weeks\n\nNewborn days pass quickly, so it's worth thinking a little further ahead. A blanket that works in the pram now and as a play mat later, a frame for photos that will keep being added to, or a bag that's just as handy at six months as at six weeks all stay useful long after the shower. If you're giving clothes, choose a larger size and a season that matches when the baby will actually fit them.\n\n## Wrapping without the waste\n\nPresentation adds to the moment, but it doesn't need to be extravagant. A reusable box, a fabric wrap or a simple ribbon looks lovely and can be kept and used again, which tired new parents tend to appreciate more than a pile of paper to clear away.\n\n## Make it personal\n\nWhatever you spend, a short note makes it feel thoughtful. Share something you're looking forward to for them, or a memory you have together. Many parents keep these cards for years.\n\n## In short\n\n- You don't need to spend a lot to give something meaningful.\n- Useful and well-chosen beats big and random.\n- Remember the parent-to-be as well as the baby.\n- A personal note is the finishing touch."
+    },
+    {
+      "id": "grab-and-go-finding-the-right-gift-without-the-stress",
+      "title": "Grab & Go: Finding the Right Gift Without the Stress",
+      "slug": "grab-and-go-finding-the-right-gift-without-the-stress",
+      "summary": "Short on time or not sure what to choose? Here's how our ready-made Grab & Go gift boxes take the stress out of gifting.",
+      "cover_image_url": "https://pub-84e9e3beaf054daa8c741f6d0d8b4347.r2.dev/warm_mama_self_care_gift_box_under_1MB-01M87B0Q6MJY42VMZQGE954MXR.jpg",
+      "cover_image_alt": "A ready-made Grab & Go gift box with festive treats",
+      "published_at": "2026-12-07T20:06:00.000Z",
+      "updated_at": "2026-12-07T20:06:00.000Z",
+      "featured": false,
+      "seo_title": "Grab & Go Gift Boxes: Thoughtful Gifts Without the Stress",
+      "seo_description": "How our ready-made Grab & Go gift boxes help you choose a thoughtful gift for a mum-to-be or new mum quickly and easily.",
+      "tags": [
+        "grab and go",
+        "gift boxes",
+        "last-minute gifts"
+      ],
+      "product_handles": [
+        "christmas-bump-box"
+      ],
+      "sources": [],
+      "reading_minutes": 3,
+      "reviewed": null,
+      "category": {
+        "id": "the-obana-experience",
+        "name": "The Obana Experience",
+        "handle": "the-obana-experience"
+      },
+      "author": {
+        "name": "The Obana Team",
+        "handle": "obana-team",
+        "role": "Editorial team",
+        "avatar_url": null,
+        "bio": "The team behind The Obana Company, writing practical, kind guides for mums-to-be, new mums and the people who love them."
+      },
+      "shop_category_handles": [
+        "gift-boxes"
+      ],
+      "body": "Sometimes you know exactly what to buy. Often you don't. You want the gift to feel thoughtful, but you're short on time, unsure what she already has, or simply not confident choosing for someone in a stage of life you haven't been through yourself.\n\nThat's exactly why we created Grab & Go.\n\n## What is a Grab & Go gift box?\n\nA Grab & Go gift box is a ready-made gift that's been put together for you. Each one is designed around a particular moment, such as pregnancy or the festive season, and filled with items that work well together. You don't need to choose the contents, match the wrapping or worry about whether it all fits. Choose your box, add a personal message, and we'll take it from there.\n\n## Grab & Go or Build a box?\n\nBoth are lovely. They suit different situations.\n\n**Choose Grab & Go if:**\n\n- you're short on time\n- you'd like someone else to do the choosing\n- you want a gift that's already balanced and beautifully presented\n\n**Choose Build a box if:**\n\n- you know her well and want to pick each item yourself\n- you have particular likes or needs in mind\n- you enjoy putting a gift together\n\n## How to choose the right box\n\nStart with three questions:\n\n1. **Who is it for?** A mum-to-be, a new mum or the baby?\n2. **What's the moment?** Pregnancy, a new arrival, a baby shower or a festive gift?\n3. **What's your budget?** Every box shows its full price and what's inside, so you can compare easily.\n\nIf you're still not sure, our Gift Finder asks these questions for you and suggests boxes and items that suit your answers and your budget.\n\n## When you can't be there in person\n\nMany of us live a long way from the people we love. If you can't visit, a gift that arrives at her door can say a great deal. Choose a box, add your message, and enter her address as the delivery address at checkout. It's also a thoughtful option when she isn't ready for visitors yet, which is very common in the first weeks.\n\n## When timing matters\n\nGifts often have a moment attached: a baby shower date, a due date, Christmas. If timing matters, order with a little room to spare and check the delivery information before you pay. If you're not sure whether a box will arrive in time, message us before ordering and we'll do our best to help.\n\n## Make it personal\n\nA ready-made gift can still feel personal. Add a gift message when you add the box to your basket. It's saved with your order so it reaches her with the gift. A few warm words are often the part she'll remember most.\n\n## Before you order\n\n- **Check what's inside.** Each box lists its contents, so you can make sure it suits her.\n- **Check delivery details** on the product page and at checkout, especially around busy times like Christmas.\n- **Check the price at checkout.** You'll see delivery costs and the full total before you pay.\n\n## In short\n\n- Grab & Go boxes are ready-made, thoughtfully put together and ready to give.\n- Build a box is there when you'd like to choose every item yourself.\n- Use the Gift Finder if you're unsure.\n- Always add a personal message. It makes any gift feel like yours."
+    }
+  ]
+}
