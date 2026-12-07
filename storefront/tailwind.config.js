@@ -36,6 +36,9 @@ module.exports = {
         },
         obana: {
           pink: "#FF67B3",
+          // Darker brand pink for TEXT (links, labels): readable on cream (WCAG AA).
+          // Keep "pink" for buttons, badges and backgrounds.
+          "pink-text": "#B0307A",
           "pink-light": "#F2A0B8",
           
           mauve: "#D4A29C",

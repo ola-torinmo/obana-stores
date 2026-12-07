@@ -22,6 +22,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
   const [isOpen, setIsOpen] = React.useState(false)
 
   const { items = [], promotions = [] } = cart
+  const shownPromotions = promotions.filter((p: any) => p.code !== "FREE-DELIVERY")
   const removePromotionCode = async (code: string) => {
     const validPromotions = promotions.filter(
       (promotion) => promotion.code !== code
@@ -32,38 +33,20 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
     )
   }
 
-  const addPromotionCode = async (formData: FormData) => {
-    const code = formData.get("code")
-    if (!code) {
-      return
-    }
-    const input = document.getElementById("promotion-input") as HTMLInputElement
-    const codes = promotions
-      .filter((p) => p.code === undefined)
-      .map((p) => p.code!)
-    codes.push(code.toString())
-
-    await applyPromotions(codes)
-
-    if (input) {
-      input.value = ""
-    }
-  }
-
-  const [message] = useActionState(submitPromotionForm, null)
+  const [message, formAction] = useActionState(submitPromotionForm, null)
 
   return (
-    <div className="w-full bg-obana-cream flex flex-col">
+    <div className="w-full flex flex-col">
       <div className="txt-medium">
-        <form action={(a) => addPromotionCode(a)} className="w-full mb-5">
+        <form action={formAction} className="w-full mb-5">
           <Label className="flex gap-x-1 my-2 items-center">
             <button
               onClick={() => setIsOpen(!isOpen)}
               type="button"
-              className="txt-medium text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+              className="txt-medium text-obana-pink-text underline underline-offset-4"
               data-testid="add-discount-button"
             >
-              Add Promotion Code(s)
+              Have a discount code?
             </button>
 
             {/* <Tooltip content="You can add multiple promotion codes">
@@ -98,14 +81,16 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
           )}
         </form>
 
-        {promotions.length > 0 && (
+        {/* The free-delivery offer already shows as "Delivery: Free", so it isn't
+            listed again here as a technical code */}
+        {shownPromotions.length > 0 && (
           <div className="w-full flex items-center">
             <div className="flex flex-col w-full">
               <Heading className="txt-medium mb-2">
-                Promotion(s) applied:
+                {shownPromotions.length === 1 ? "Discount applied:" : "Discounts applied:"}
               </Heading>
 
-              {promotions.map((promotion) => {
+              {shownPromotions.map((promotion) => {
                 return (
                   <div
                     key={promotion.id}

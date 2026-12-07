@@ -1,15 +1,20 @@
 import Image from "next/image"
 import { Metadata } from "next"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import ArticleCard from "@modules/journal/components/article-card"
+import { listArticles } from "@lib/data/journal"
 
 export const metadata: Metadata = {
-  title: "About Us | Obana",
-  description: "Learn about Obana's story and our mission to support mothers at every stage of their journey.",
+  title: "About Obana: Founded by Jummie, a Midwife | The Obana Company",
+  description:
+    "The Obana Company was founded by Jummie, who has a nursing background and a Master's degree in midwifery. Our story and how we choose what we sell.",
 }
+
+export const revalidate = 60
 
 export default function AboutPage() {
   return (
-    <main>
+    <div>
 
       {/* ── Section 1: Obana's story ── */}
       <section className="bg-obana-cream pb-16 small:pb-20">
@@ -37,17 +42,17 @@ export default function AboutPage() {
             {/* Text */}
             <div className="flex flex-col gap-y-5 order-2 small:order-1">
               <h2 className="font-heading text-2xl small:text-[36px] font-bold text-[#101010] leading-snug">
-                Meet Jummie &ndash; Founder &amp; Visionary Behind Obana
+                Meet Jummie, our founder
               </h2>
               <div className="flex flex-col gap-y-4 text-[#636363] text-sm small:text-[15px] leading-[-0.5%]">
                 <p>
-                  Jumoke&apos;s journey to founding Obana is deeply rooted in her professional
+                  Jummie&apos;s journey to founding Obana is deeply rooted in her professional
                   expertise and passion for maternal and infant care. With a distinguished background
                   in nursing and a Master&apos;s degree in midwifery, she brings a unique,
                   evidence-based perspective to the world of baby products and motherhood essentials.
                 </p>
                 <p>
-                  As a midwife, Jumoke saw firsthand how the right products could ease the transition
+                  As a midwife, Jummie saw firsthand how the right products could ease the transition
                   into parenthood and how the wrong ones could add unnecessary stress to an already
                   overwhelming time. She noticed the gap between what healthcare professionals
                   recommend and what&apos;s readily available to parents in a clear, accessible way.
@@ -78,50 +83,65 @@ export default function AboutPage() {
             {/* Text */}
             <div className="flex flex-col gap-y-5">
               <h2 className="font-heading text-2xl small:text-[36px] font-bold text-[#101010] leading-snug">
-                Obana curated packages
+                Grab &amp; Go – Gift Boxes
               </h2>
-              <p className="text-[#636363] text-sm small:text-[15px] leading-[-0.5%]">
-                Not sure where to start? Our curated packages make it simple to find what you need
-                for every stage of motherhood. From pregnancy essentials to baby&apos;s first
-                milestones, each bundle is thoughtfully put together with care, combining trusted
-                products, expert guidance, and little touches that make a big difference.
+              <p className="font-heading text-xl text-[#8a3a64]">Thoughtfully curated. Ready to gift.</p>
+              <p className="text-[#636363] text-sm small:text-[15px]">
+                Beautifully prepared gift boxes for every chapter of motherhood. Simply choose your
+                box, add a personal message and leave the rest to us.
               </p>
               <LocalizedClientLink
-                href="/store"
-                className="inline-flex items-center justify-center self-start mt-2 bg-obana-pink hover:bg-obana-pink text-white text-sm font-semibold px-7 py-3 rounded-full transition-colors duration-200"
+                href="/grab-and-go"
+                className="inline-flex items-center justify-center self-start mt-2 bg-obana-pink hover:opacity-90 text-white text-sm font-semibold px-7 py-3 rounded-full transition-opacity duration-200"
               >
-                Explore packages
+                Explore Grab &amp; Go
               </LocalizedClientLink>
             </div>
 
-            {/* Overlapping product images */}
-            <div className="relative h-[340px] small:h-[420px]">
-              {/* Back card — larger, bottom-right */}
-              <div className="absolute right-0 bottom-0 w-[62%] h-[78%] rounded-3xl overflow-hidden shadow-sm">
-                <Image
-                  src="/wipes.jpg"
-                  alt="Wipes package"
-                  fill
-                  className="object-cover object-center"
-                  sizes="(max-width: 1024px) 50vw, 25vw"
-                />
-              </div>
-              {/* Front card — smaller, top-left */}
-              <div className="absolute left-0 top-0 w-[58%] h-[70%] rounded-3xl overflow-hidden shadow-md">
-                <Image
-                  src="/nappy.jpg"
-                  alt="Nappy package"
-                  fill
-                  className="object-cover object-center"
-                  sizes="(max-width: 1024px) 50vw, 25vw"
-                />
-              </div>
+            {/* Build your own: kept visibly separate from Grab & Go */}
+            <div className="flex flex-col gap-y-4 rounded-[24px] bg-white/70 p-8">
+              <h2 className="font-heading text-2xl small:text-[30px] font-bold text-[#101010] leading-snug">
+                Or build your own box
+              </h2>
+              <p className="text-[#636363] text-sm small:text-[15px]">
+                Choose every item, pick the wrapping and add a personal note. Your box is gathered
+                together and your note travels with your order.
+              </p>
+              <LocalizedClientLink
+                href="/build-a-box"
+                className="inline-flex items-center justify-center self-start mt-2 border border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-white text-sm font-semibold px-7 py-3 rounded-full transition-colors duration-200"
+              >
+                Build your own box
+              </LocalizedClientLink>
             </div>
 
           </div>
         </div>
       </section>
 
-    </main>
+      <ReadMoreFromJummie />
+    </div>
+  )
+}
+
+/** "Read more from Jummie": her published Journal articles, if any. */
+async function ReadMoreFromJummie() {
+  const { articles } = await listArticles({ author: "jummie", limit: 3 })
+  return (
+    <section aria-labelledby="from-jummie" className="content-container py-16 small:py-24">
+      <h2 id="from-jummie" className="font-heading font-bold text-[28px] small:text-[36px] leading-tight text-[#101010]">
+        Read more from Jummie
+      </h2>
+      {articles.length ? (
+        <ul className="mt-8 grid grid-cols-1 small:grid-cols-3 gap-6">
+          {articles.map((a) => <li key={a.id}><ArticleCard article={a} /></li>)}
+        </ul>
+      ) : (
+        <p className="mt-4 text-base text-[#636363] max-w-2xl">
+          Jummie&apos;s notes will appear here in <LocalizedClientLink href="/journal/category/a-note-from-jummie" className="text-obana-pink-text underline underline-offset-4">A Note from Jummie</LocalizedClientLink>.
+          Until then, there&apos;s plenty to read in <LocalizedClientLink href="/journal" className="text-obana-pink-text underline underline-offset-4">The Obana Journal</LocalizedClientLink>.
+        </p>
+      )}
+    </section>
   )
 }

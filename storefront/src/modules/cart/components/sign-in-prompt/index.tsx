@@ -1,25 +1,22 @@
-import { Button, Heading, Text } from "@medusajs/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
+/**
+ * Quiet, optional sign-in note shown BELOW the basket items. Guest checkout
+ * works without an account, so this must never feel like a requirement.
+ */
 const SignInPrompt = () => {
   return (
-    <div className="bg-obana-cream flex items-center justify-between">
-      <div>
-        <Heading level="h2" className="txt-xlarge">
-          Already have an account?
-        </Heading>
-        <Text className="txt-medium text-ui-fg-subtle mt-2">
-          Sign in for a better experience.
-        </Text>
-      </div>
-      <div>
-        <LocalizedClientLink href="/account">
-          <Button variant="secondary" className="h-10" data-testid="sign-in-button">
-            Sign in
-          </Button>
-        </LocalizedClientLink>
-      </div>
-    </div>
+    <p className="text-sm text-[#636363]">
+      Have an account?{" "}
+      <LocalizedClientLink
+        href="/account"
+        className="text-obana-pink-text underline underline-offset-4"
+        data-testid="sign-in-button"
+      >
+        Sign in
+      </LocalizedClientLink>{" "}
+      to use your saved addresses. No account needed to check out.
+    </p>
   )
 }
 

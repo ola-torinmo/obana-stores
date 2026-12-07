@@ -12,12 +12,15 @@ const abhayaEB = Abhaya_Libre({
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
+  ...(process.env.NEXT_PUBLIC_NOINDEX === "true"
+    ? { robots: { index: false, follow: false } }
+    : {}),
 }
 
+// No maximumScale: blocking pinch-zoom fails WCAG 1.4.4 (Resize text).
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 }
 
 export default function RootLayout(props: { children: React.ReactNode }) {

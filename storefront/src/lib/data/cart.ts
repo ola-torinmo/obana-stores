@@ -72,10 +72,13 @@ export async function addToCart({
   variantId,
   quantity,
   countryCode,
+  metadata,
 }: {
   variantId: string
   quantity: number
   countryCode: string
+  /** Stored on the line item and carried through to the order (gift message, gift box grouping). */
+  metadata?: Record<string, string>
 }) {
   if (!variantId) {
     throw new Error("Missing variant ID when adding to cart")
@@ -92,6 +95,7 @@ export async function addToCart({
       {
         variant_id: variantId,
         quantity,
+        ...(metadata && Object.keys(metadata).length ? { metadata } : {}),
       },
       {},
       await getAuthHeaders()
@@ -287,12 +291,21 @@ export async function removeGiftCard(
 export async function submitPromotionForm(
   currentState: unknown,
   formData: FormData
-) {
-  const code = formData.get("code") as string
+): Promise<string | null> {
+  const code = formData.get("code")?.toString().trim()
+  if (!code) {
+    return null
+  }
+
+  // Return the message rather than throwing: an error thrown from a server
+  // action replaces the whole checkout with an error page.
   try {
     await applyPromotions([code])
+    return null
   } catch (e: any) {
-    return e.message
+    return /invalid/i.test(e.message)
+      ? "That discount code isn't valid. Please check it and try again."
+      : "Sorry, we couldn't apply that code. Please try again."
   }
 }
 
@@ -312,7 +325,7 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
         first_name: formData.get("shipping_address.first_name"),
         last_name: formData.get("shipping_address.last_name"),
         address_1: formData.get("shipping_address.address_1"),
-        address_2: "",
+        address_2: formData.get("shipping_address.address_2") ?? "",
         company: formData.get("shipping_address.company"),
         postal_code: formData.get("shipping_address.postal_code"),
         city: formData.get("shipping_address.city"),
@@ -331,7 +344,7 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
         first_name: formData.get("billing_address.first_name"),
         last_name: formData.get("billing_address.last_name"),
         address_1: formData.get("billing_address.address_1"),
-        address_2: "",
+        address_2: formData.get("billing_address.address_2") ?? "",
         company: formData.get("billing_address.company"),
         postal_code: formData.get("billing_address.postal_code"),
         city: formData.get("billing_address.city"),

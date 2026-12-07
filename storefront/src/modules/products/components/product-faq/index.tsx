@@ -3,29 +3,37 @@
 import { ChevronDown } from "@medusajs/icons"
 import { useId, useState } from "react"
 
-// Placeholder answers — edit these freely.
+import { STORE_INFO } from "@lib/store-info"
+
 export type FaqItem = { question: string; answer: string }
 
+const { delivery, contact } = STORE_INFO
+
+// Only confirmed answers. Questions that need business input (returns,
+// product safety and care) are added once the answers are confirmed.
 const DEFAULT_FAQS: FaqItem[] = [
   {
-    question: "What are Grab & Go boxes?",
-    answer: "Placeholder answer — replace with the real copy.",
-  },
-  {
-    question: "Are the products safe for newborns?",
-    answer: "Placeholder answer — replace with the real copy.",
-  },
-  {
-    question: "How should I care for the items in the box?",
-    answer: "Placeholder answer — replace with the real copy.",
-  },
-  {
     question: "How long does delivery take?",
-    answer: "Placeholder answer — replace with the real copy.",
+    answer: [
+      `UK orders are sent by ${delivery.standardMethod}, which usually arrives within ${delivery.standardEstimate}.`,
+      delivery.dispatchTime,
+      delivery.christmasLastOrderDate,
+      "The delivery cost, and any delivery offer that applies, is shown at checkout before you pay.",
+    ]
+      .filter(Boolean)
+      .join(" "),
   },
   {
-    question: "How can I contact customer support?",
-    answer: "Placeholder answer — replace with the real copy.",
+    question: "Can I include a gift message?",
+    answer:
+      "Yes. Type your message in the gift message box above before adding the item to your basket. It is saved with your order and shown in your basket so you can check it.",
+  },
+  ...(STORE_INFO.returnsPolicy
+    ? [{ question: "What is your returns policy?", answer: STORE_INFO.returnsPolicy }]
+    : []),
+  {
+    question: "How can I contact you?",
+    answer: `Message us on WhatsApp at ${contact.whatsappDisplay} or on Instagram at ${contact.instagramHandle}. We're happy to help with orders, delivery and gift questions.`,
   },
 ]
 
@@ -65,7 +73,7 @@ export default function ProductFaq({
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="w-full flex items-center justify-between gap-x-4 py-6 text-left text-lg small:text-xl text-[#101010] hover:text-obana-pink transition-colors"
+                  className="w-full flex items-center justify-between gap-x-4 py-6 text-left text-lg small:text-xl text-[#101010] hover:text-obana-pink-text transition-colors"
                 >
                   <span>{question}</span>
                   <ChevronDown

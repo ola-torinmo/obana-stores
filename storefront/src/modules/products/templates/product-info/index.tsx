@@ -1,4 +1,7 @@
 import { HttpTypes } from "@medusajs/types"
+import { isGiftBox } from "@lib/util/product-kind"
+import ProductDescription from "@modules/products/components/product-description"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Divider from "@modules/common/components/divider"
 import IncludedItems, {
   getIncludedItems,
@@ -9,12 +12,23 @@ type ProductInfoProps = {
 }
 
 export const ProductTitle = ({ product }: ProductInfoProps) => (
-  <h1
-    className="font-heading font-bold text-[26px] small:text-[28px] leading-tight text-[#101010]"
-    data-testid="product-title"
-  >
-    {product.title}
-  </h1>
+  <div className="flex flex-col gap-2">
+    {isGiftBox(product) && (
+      <LocalizedClientLink
+        href="/grab-and-go"
+        className="self-start rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-[#101010] hover:text-obana-pink-text"
+        data-testid="grab-and-go-badge"
+      >
+        Grab &amp; Go – Gift Box · ready to gift
+      </LocalizedClientLink>
+    )}
+    <h1
+      className="font-heading font-bold text-[26px] small:text-[28px] leading-tight text-[#101010]"
+      data-testid="product-title"
+    >
+      {product.title}
+    </h1>
+  </div>
 )
 
 /** Description + "What's included?" block, shown below the price. */
@@ -23,14 +37,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
 
   return (
     <div id="product-info" className="flex flex-col">
-      {product.description && (
-        <p
-          className="text-base leading-6 text-[#636363] whitespace-pre-line"
-          data-testid="product-description"
-        >
-          {product.description}
-        </p>
-      )}
+      {product.description && <ProductDescription text={product.description} />}
 
       {includedItems.length > 0 && (
         <>

@@ -8,7 +8,7 @@ import Divider from "@modules/common/components/divider"
 import Radio from "@modules/common/components/radio"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { setShippingMethod } from "@lib/data/cart"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
@@ -20,8 +20,12 @@ type ShippingProps = {
 
 const Shipping: React.FC<ShippingProps> = ({
   cart,
-  availableShippingMethods,
+  availableShippingMethods: allShippingMethods,
 }) => {
+  // Hide options with no price in the customer's currency (they showed as "£NaN")
+  const availableShippingMethods = (allShippingMethods ?? []).filter(
+    (o) => typeof o.amount === "number" && !Number.isNaN(o.amount)
+  )
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -59,13 +63,28 @@ const Shipping: React.FC<ShippingProps> = ({
     setError(null)
   }, [isOpen])
 
+  // Only one way to deliver? Choose it for the customer and move straight on
+  // to payment. (If they come back with "Edit", they can still see it.)
+  const autoChosen = useRef(false)
+  useEffect(() => {
+    if (!isOpen || autoChosen.current) return
+    if ((availableShippingMethods?.length ?? 0) !== 1) return
+    if ((cart.shipping_methods?.length ?? 0) > 0) return
+    autoChosen.current = true
+    setIsLoading(true)
+    setShippingMethod({ cartId: cart.id, shippingMethodId: availableShippingMethods![0].id })
+      .then(() => router.push(pathname + "?step=payment", { scroll: false }))
+      .catch((err) => setError(err.message))
+      .finally(() => setIsLoading(false))
+  }, [isOpen, availableShippingMethods, cart.id, cart.shipping_methods, pathname, router])
+
   return (
-    <div className="bg-obana-cream">
+    <div>
       <div className="flex flex-row items-center justify-between mb-6">
         <Heading
           level="h2"
           className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline",
+            "flex flex-row gap-x-2 items-baseline font-heading font-bold text-[24px] small:text-[28px] leading-tight text-[#101010]",
             {
               "opacity-50 pointer-events-none select-none":
                 !isOpen && cart.shipping_methods?.length === 0,
@@ -84,7 +103,7 @@ const Shipping: React.FC<ShippingProps> = ({
             <Text>
               <button
                 onClick={handleEdit}
-                className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+                className="text-obana-pink-text underline underline-offset-4 hover:opacity-80"
                 data-testid="edit-delivery-button"
               >
                 Edit
@@ -152,19 +171,28 @@ const Shipping: React.FC<ShippingProps> = ({
                 <Text className="txt-medium-plus text-ui-fg-base mb-1">
                   Method
                 </Text>
-                <Text className="txt-medium text-ui-fg-subtle">
+                <Text className="txt-medium text-ui-fg-subtle" data-testid="delivery-summary-price">
                   {selectedShippingMethod?.name}{" "}
-                  {convertToLocale({
-                    amount: selectedShippingMethod?.amount!,
-                    currency_code: cart?.currency_code,
-                  })}
+                  {/* A free-delivery offer discounts the method to £0 */}
+                  {cart.shipping_total === 0 && (selectedShippingMethod?.amount ?? 0) > 0 ? (
+                    <>
+                      <span className="line-through">
+                        {convertToLocale({ amount: selectedShippingMethod?.amount!, currency_code: cart?.currency_code })}
+                      </span>{" "}
+                      <strong className="text-ui-fg-base">Free</strong>
+                    </>
+                  ) : (
+                    convertToLocale({
+                      amount: selectedShippingMethod?.amount!,
+                      currency_code: cart?.currency_code,
+                    })
+                  )}
                 </Text>
               </div>
             )}
           </div>
         </div>
       )}
-      <Divider className="mt-8" />
     </div>
   )
 }

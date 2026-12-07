@@ -141,3 +141,19 @@ body {
     @apply text-[32px] leading-[44px] font-semibold;
   }
 }
+
+/* The Obana Journal article body (HTML rendered from the safe Markdown renderer) */
+.journal-body h2 { font-family: var(--font-abhaya-eb), Georgia, serif; font-weight: 800; font-size: 1.65rem; line-height: 1.25; color: #101010; margin: 2.25rem 0 0.75rem; }
+.journal-body h3 { font-weight: 600; font-size: 1.2rem; color: #101010; margin: 1.75rem 0 0.5rem; }
+.journal-body p { margin: 0 0 1.1rem; }
+.journal-body ul, .journal-body ol { margin: 0 0 1.25rem; padding-left: 1.4rem; }
+.journal-body ul { list-style: disc; }
+.journal-body ol { list-style: decimal; }
+.journal-body li { margin: 0.35rem 0; padding-left: 0.2rem; }
+.journal-body strong { color: #101010; font-weight: 600; }
+.journal-body a { color: #c2397f; text-decoration: underline; text-underline-offset: 3px; }
+.journal-body blockquote { margin: 1.75rem 0; padding: 1rem 1.25rem; border-left: 4px solid #ff67b3; background: rgba(255,255,255,0.7); border-radius: 0 16px 16px 0; color: #4a4a4a; font-size: 0.95em; }
+.journal-body blockquote p:last-child { margin-bottom: 0; }
+.journal-body figure { margin: 1.75rem 0; }
+.journal-body img { border-radius: 16px; width: 100%; height: auto; }
+.journal-body figcaption { font-size: 0.85rem; color: #636363; margin-top: 0.5rem; text-align: center; }

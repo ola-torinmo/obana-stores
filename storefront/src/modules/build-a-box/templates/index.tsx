@@ -7,6 +7,9 @@ import { useRouter } from "next/navigation"
 import { addToCart } from "@lib/data/cart"
 import { sendBoxNote } from "@lib/data/box-note"
 import { getPricesForVariant } from "@lib/util/get-product-price"
+import { GIFT_META } from "@lib/util/gift-box"
+import { isItem, priceAndStock } from "@lib/util/product-kind"
+import { BOX_MIN_ITEMS, BOX_MAX_ITEMS } from "@lib/util/box-rules"
 import { convertToLocale } from "@lib/util/money"
 import PlaceholderImage from "@modules/common/icons/placeholder-image"
 
@@ -32,8 +35,8 @@ type WrapOption = {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const MIN_ITEMS = 4
-const MAX_ITEMS = 7
+const MIN_ITEMS = BOX_MIN_ITEMS
+const MAX_ITEMS = BOX_MAX_ITEMS
 
 const FALLBACK_WRAP_COLORS = ["bg-pink-100", "bg-blue-50", "bg-white", "bg-pink-50"]
 
@@ -84,19 +87,38 @@ export default function BuildABoxTemplate({
   categories,
   countryCode,
   currencyCode,
+  initialHandles = [],
 }: {
   products: HttpTypes.StoreProduct[]
   wrapProducts: HttpTypes.StoreProduct[]
   categories: HttpTypes.StoreProductCategory[]
   countryCode: string
   currencyCode: string
+  /** Pre-selected items, e.g. from the gift finder (?add=handle1,handle2) */
+  initialHandles?: string[]
 }) {
   const router = useRouter()
   const [isCartPending, startCartTransition] = useTransition()
   const [isNotePending, startNoteTransition] = useTransition()
 
   const [step, setStep] = useState(1)
-  const [selectedItems, setSelectedItems] = useState<BoxItem[]>([])
+  const [selectedItems, setSelectedItems] = useState<BoxItem[]>(() =>
+    products
+      .filter((p) => initialHandles.includes(p.handle ?? "") && isItem(p) && priceAndStock(p).inStock)
+      .slice(0, MAX_ITEMS)
+      .flatMap((p) => {
+        const v = p.variants?.[0]
+        if (!v?.id) return []
+        const pd = getPricesForVariant(v as any)
+        return [{
+          product: p,
+          variantId: v.id,
+          quantity: 1,
+          priceNumber: pd?.calculated_price_number ?? 0,
+          priceFormatted: pd?.calculated_price ?? "",
+        }]
+      })
+  )
   const [selectedWrap, setSelectedWrap] = useState<WrapOption | null>(null)
   const [note, setNote] = useState("")
   const [noteSaved, setNoteSaved] = useState(false)
@@ -110,36 +132,39 @@ export default function BuildABoxTemplate({
   const wrapPrice = selectedWrap?.priceNumber ?? 0
   const grandTotal = itemsTotal + wrapPrice
   const canNext1 = totalQuantity >= MIN_ITEMS
-  const canNext2 = selectedWrap !== null
+  // Packaging is only selectable when real packaging products exist in Medusa.
+  // Without them there is nothing to charge for, so the step can be skipped.
+  const hasPackagingProducts = wrapProducts.length > 0
+  const canNext2 = selectedWrap !== null || !hasPackagingProducts
 
   const fmt = (amount: number) => convertToLocale({ amount, currency_code: currencyCode })
 
-  // Build wrap options — real products first, fallback placeholders otherwise
-  const wraps: WrapOption[] =
-    wrapProducts.length > 0
-      ? wrapProducts.map((p, i) => {
-          const v = p.variants?.[0]
-          const pd = v ? getPricesForVariant(v as any) : null
-          return {
-            id: p.id!,
-            title: p.title,
-            thumbnail: p.thumbnail ?? null,
-            variantId: v?.id ?? null,
-            priceNumber: pd?.calculated_price_number ?? 5,
-            priceFormatted: pd?.calculated_price ?? fmt(5),
-            bgColor: FALLBACK_WRAP_COLORS[i % FALLBACK_WRAP_COLORS.length],
-          }
-        })
-      : [
-          { id: "w1", title: "Box 1", thumbnail: null, variantId: null, priceNumber: 5, priceFormatted: fmt(5), bgColor: "bg-pink-100" },
-          { id: "w2", title: "Box 2", thumbnail: null, variantId: null, priceNumber: 5, priceFormatted: fmt(5), bgColor: "bg-blue-50" },
-          { id: "w3", title: "Box 3", thumbnail: null, variantId: null, priceNumber: 5, priceFormatted: fmt(5), bgColor: "bg-white" },
-          { id: "w4", title: "Box 4", thumbnail: null, variantId: null, priceNumber: 5, priceFormatted: fmt(5), bgColor: "bg-pink-50" },
-        ]
+  // Packaging options come only from real, priced products. No made-up
+  // fallbacks: a price shown here must be a price the basket will charge.
+  const wraps: WrapOption[] = wrapProducts
+    .map((p, i) => {
+      const v = p.variants?.[0]
+      const pd = v ? getPricesForVariant(v as any) : null
+      if (!v?.id || pd?.calculated_price_number == null) return null
+      return {
+        id: p.id!,
+        title: p.title,
+        thumbnail: p.thumbnail ?? null,
+        variantId: v.id,
+        priceNumber: pd.calculated_price_number,
+        priceFormatted: pd.calculated_price,
+        bgColor: FALLBACK_WRAP_COLORS[i % FALLBACK_WRAP_COLORS.length],
+      }
+    })
+    .filter(Boolean) as WrapOption[]
 
   // Exclude wrap products (box1–box4) from the choose-items grid
+  // Only individual products go inside a custom box: no packaging and no
+  // ready-made gift boxes (a box inside a box isn't an intended product).
   const wrapHandleSet = new Set(wrapProducts.map((p) => p.handle).filter(Boolean))
-  const itemProducts = products.filter((p) => !wrapHandleSet.has(p.handle ?? ""))
+  const itemProducts = products.filter(
+    (p) => !wrapHandleSet.has(p.handle ?? "") && isItem(p)
+  )
 
   // Filtered by category
   const displayProducts =
@@ -196,14 +221,39 @@ export default function BuildABoxTemplate({
   }
 
   const handleAddToCart = () => {
+    if (isCartPending) return // no double submissions
+    if (totalQuantity < MIN_ITEMS) {
+      setError(`Please choose at least ${MIN_ITEMS} items for your box.`)
+      return
+    }
     setError(null)
     startCartTransition(async () => {
+      // One id per box: groups its items, packaging and note on the basket and the order.
+      const boxId =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `box_${Date.now()}_${Math.random().toString(36).slice(2)}`
+      const boxMeta = (role: "item" | "packaging") => ({
+        [GIFT_META.boxId]: boxId,
+        [GIFT_META.boxRole]: role,
+        ...(note.trim() ? { [GIFT_META.boxMessage]: note.trim() } : {}),
+      })
       try {
         for (const item of selectedItems) {
-          await addToCart({ variantId: item.variantId, quantity: item.quantity, countryCode })
+          await addToCart({
+            variantId: item.variantId,
+            quantity: item.quantity,
+            countryCode,
+            metadata: boxMeta("item"),
+          })
         }
         if (selectedWrap?.variantId) {
-          await addToCart({ variantId: selectedWrap.variantId, quantity: 1, countryCode })
+          await addToCart({
+            variantId: selectedWrap.variantId,
+            quantity: 1,
+            countryCode,
+            metadata: boxMeta("packaging"),
+          })
         }
         router.push(`/${countryCode}/cart`)
       } catch (e: any) {
@@ -219,15 +269,16 @@ export default function BuildABoxTemplate({
       {/* Page header */}
       <section className="pb-10 text-center">
         <h1 className="font-heading text-4xl small:text-5xl font-bold text-[#101010] mb-3">
-          Build a box
+          Build your own box
         </h1>
-        <p className="text-[#636363] text-sm small:text-base max-w-md mx-auto">
-          Curate your custom packages, sit back, relax, and we deliver to you.
+        <p className="text-[#636363] text-base max-w-lg mx-auto px-4">
+          Pick {MIN_ITEMS} to {MAX_ITEMS} things, choose the wrapping and add a personal note.
+          We&apos;ll gather everything into one gift box.
         </p>
       </section>
 
-      {/* Two-column layout */}
-      <div className="content-container pb-24">
+      {/* Two-column layout (extra bottom space on phones for the progress bar) */}
+      <div className="content-container pb-32 small:pb-24">
         <div className="grid grid-cols-1 small:grid-cols-[1fr_380px] gap-8 items-start">
 
           {/* ── Left Panel ── */}
@@ -266,7 +317,7 @@ export default function BuildABoxTemplate({
                   </p>
                   {categories.length > 0 && (
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-[#636363]">Sort by</span>
+                      <span className="text-sm text-[#636363]">Show</span>
                       <select
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
@@ -283,7 +334,7 @@ export default function BuildABoxTemplate({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 small:grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3 small:gap-4">
                   {displayProducts.map((product) => {
                     const inBox = isInBox(product.id!)
                     const oos = isOutOfStock(product)
@@ -316,7 +367,7 @@ export default function BuildABoxTemplate({
                               onClick={() => addToBox(product)}
                               disabled={atMax}
                               className={`w-full py-2 rounded-full border text-sm transition-colors ${
-                                atMax ? "border-grey-20 text-grey-40 cursor-not-allowed" : "border-obana-pink text-obana-pink hover:bg-obana-pink hover:text-white"
+                                atMax ? "border-grey-20 text-grey-40 cursor-not-allowed" : "border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-white"
                               }`}
                             >
                               Add to box
@@ -333,8 +384,12 @@ export default function BuildABoxTemplate({
             {/* ── Step 2: Choose Wrap ── */}
             {step === 2 && (
               <div>
-                <p className="text-sm text-[#636363] mb-6">Select from one of our Obana box wraps</p>
-                <div className="grid grid-cols-1 small:grid-cols-2 gap-4">
+                <p className="text-sm text-[#636363] mb-6">
+                  {hasPackagingProducts
+                    ? "Select from one of our Obana box wraps"
+                    : "Packaging options aren't available to choose online right now. Continue to the next step, or message us if you'd like to ask about packaging."}
+                </p>
+                <div className="grid grid-cols-2 gap-3 small:gap-4">
                   {wraps.map((wrap) => {
                     const isSelected = selectedWrap?.id === wrap.id
                     return (
@@ -351,7 +406,7 @@ export default function BuildABoxTemplate({
                             className={`w-full py-2 rounded-full border text-sm transition-colors ${
                               isSelected
                                 ? "bg-obana-pink border-obana-pink text-white"
-                                : "border-obana-pink text-obana-pink hover:bg-obana-pink hover:text-white"
+                                : "border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-white"
                             }`}
                           >
                             {isSelected ? "Selected" : "Select option"}
@@ -368,7 +423,7 @@ export default function BuildABoxTemplate({
             {step === 3 && (
               <div>
                 <p className="text-sm text-[#636363] mb-6 leading-relaxed">
-                  Include an optional note in your box. Use the input field below, then click the &ldquo;add note&rdquo; button to save your note
+                  Include an optional note in your box. Your note is saved with your box when you add it to your basket, and you&apos;ll see it in your basket.
                 </p>
                 <div className="relative">
                   <textarea
@@ -389,7 +444,7 @@ export default function BuildABoxTemplate({
                   <button
                     onClick={handleSaveNote}
                     disabled={isNotePending || !note.trim()}
-                    className="px-6 py-2 rounded-full border border-obana-pink text-obana-pink text-sm hover:bg-obana-pink hover:text-white transition-colors disabled:opacity-50"
+                    className="px-6 py-2 rounded-full border border-obana-pink text-obana-pink-text text-sm hover:bg-obana-pink hover:text-white transition-colors disabled:opacity-50"
                   >
                     {isNotePending ? "Saving…" : "Add note"}
                   </button>
@@ -408,7 +463,7 @@ export default function BuildABoxTemplate({
           </div>
 
           {/* ── Right Panel: Box Summary (sticky) ── */}
-          <div className="sticky top-[112px] small:top-[168px]">
+          <div id="box-summary" className="sticky top-[112px] small:top-[168px] scroll-mt-28">
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm">
               {/* Header */}
               <div className="px-4 py-3 flex justify-between items-center" style={{ backgroundColor: "#D4A29C" }}>
@@ -450,7 +505,7 @@ export default function BuildABoxTemplate({
                               <span className="text-xs w-4 text-center tabular-nums">{item.quantity}</span>
                               <button onClick={() => updateQty(item.product.id!, 1)} disabled={totalQuantity >= MAX_ITEMS} className="w-5 h-5 rounded-full border border-grey-20 flex items-center justify-center text-grey-50 leading-none text-sm disabled:opacity-40">+</button>
                             </div>
-                            <button onClick={() => removeFromBox(item.product.id!)} className="flex items-center gap-1 text-xs text-grey-40 hover:text-obana-pink transition-colors">
+                            <button onClick={() => removeFromBox(item.product.id!)} className="flex items-center gap-1 text-xs text-grey-40 hover:text-obana-pink-text transition-colors">
                               <CircleXIcon /> Remove
                             </button>
                           </div>
@@ -502,13 +557,37 @@ export default function BuildABoxTemplate({
                     disabled={isCartPending}
                     className="w-full py-3 rounded-full bg-obana-pink text-white text-sm font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity"
                   >
-                    {isCartPending ? "Adding to cart…" : "Add to cart"}
+                    {isCartPending ? "Adding to basket…" : "Add box to basket"}
                   </button>
                 )}
               </div>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Phones: the box summary sits below the product list, so keep progress in view */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 small:hidden border-t border-grey-20 bg-white/95 backdrop-blur px-4 py-3 flex items-center justify-between gap-3"
+        data-testid="box-progress-bar"
+      >
+        <div className="text-sm leading-tight">
+          <p className="font-semibold text-[#101010]">
+            {totalQuantity < MIN_ITEMS
+              ? `${totalQuantity} of ${MIN_ITEMS} chosen`
+              : `${totalQuantity} ${totalQuantity === 1 ? "item" : "items"} in your box`}
+          </p>
+          <p className="text-[#636363]">
+            {totalQuantity > 0 ? fmt(grandTotal) : `Choose at least ${MIN_ITEMS}`}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => document.getElementById("box-summary")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          className="h-11 rounded-full bg-obana-pink px-5 text-sm font-semibold text-white"
+        >
+          View box
+        </button>
       </div>
     </div>
   )

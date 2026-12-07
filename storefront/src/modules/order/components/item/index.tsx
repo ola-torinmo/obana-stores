@@ -1,5 +1,11 @@
 import { HttpTypes } from "@medusajs/types"
 import { Table, Text } from "@medusajs/ui"
+import {
+  getGiftBoxId,
+  getGiftBoxMessage,
+  getGiftMessage,
+  isGiftBoxPackaging,
+} from "@lib/util/gift-box"
 
 import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
@@ -28,6 +34,21 @@ const Item = ({ item }: ItemProps) => {
         </Text>
         {item.variant && (
           <LineItemOptions variant={item.variant} data-testid="product-variant" />
+        )}
+        {getGiftBoxId(item) && (
+          <p className="text-small-regular text-ui-fg-subtle">
+            Part of your custom gift box
+            {isGiftBoxPackaging(item) ? " (packaging)" : ""}
+          </p>
+        )}
+        {(getGiftMessage(item) || getGiftBoxMessage(item)) && (
+          <p
+            className="text-small-regular text-ui-fg-subtle whitespace-pre-line break-words"
+            data-testid="order-item-gift-message"
+          >
+            <span className="font-semibold">Gift message:</span>{" "}
+            {getGiftMessage(item) || getGiftBoxMessage(item)}
+          </p>
         )}
       </Table.Cell>
 

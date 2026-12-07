@@ -3,6 +3,7 @@
 import { Table, Text, clx } from "@medusajs/ui"
 
 import { updateLineItem } from "@lib/data/cart"
+import { getGiftMessage, isGiftBoxPackaging } from "@lib/util/gift-box"
 import { HttpTypes } from "@medusajs/types"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import DeleteButton from "@modules/common/components/delete-button"
@@ -69,6 +70,18 @@ const Item = ({ item, type = "full" }: ItemProps) => {
         >
           {item.product_title}
         </Text>
+        {getGiftMessage(item) && (
+          <p
+            className="mt-1 text-small-regular text-ui-fg-subtle whitespace-pre-line break-words max-w-[320px]"
+            data-testid="item-gift-message"
+          >
+            <span className="font-semibold">Gift message:</span>{" "}
+            {getGiftMessage(item)}
+          </p>
+        )}
+        {isGiftBoxPackaging(item) && (
+          <p className="mt-1 text-small-regular text-ui-fg-subtle">Gift box packaging</p>
+        )}
       </Table.Cell>
 
       {type === "full" && (
@@ -81,7 +94,7 @@ const Item = ({ item, type = "full" }: ItemProps) => {
                   onClick={() => changeQuantity(Math.max(1, item.quantity - 1))}
                   disabled={updating || item.quantity <= 1}
                   data-testid="product-quantity-minus"
-                  className="w-6 h-6 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 text-sm disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink transition-colors"
+                  className="w-6 h-6 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 text-sm disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink-text transition-colors"
                 >
                   −
                 </button>
@@ -92,7 +105,7 @@ const Item = ({ item, type = "full" }: ItemProps) => {
                   onClick={() => changeQuantity(Math.min(maxQuantity, item.quantity + 1))}
                   disabled={updating || item.quantity >= maxQuantity}
                   data-testid="product-quantity-plus"
-                  className="w-6 h-6 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 text-sm disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink transition-colors"
+                  className="w-6 h-6 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 text-sm disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink-text transition-colors"
                 >
                   +
                 </button>

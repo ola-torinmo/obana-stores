@@ -26,7 +26,7 @@ export default function AddToCartButton({
         setAdded(true)
         setTimeout(() => setAdded(false), 2000)
       } catch (err: any) {
-        setError(err.message ?? "Failed to add to cart")
+        setError(err.message ?? "Sorry, we couldn't add this to your basket")
       }
     })
   }
