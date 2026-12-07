@@ -10,7 +10,7 @@ import { GIFT_FINDER_LINK, NAV_LINKS } from "@modules/layout/components/nav-link
 export default async function Nav() {
   return (
     <div className="fixed top-4 small:top-10 left-0 right-0 z-50 px-4 small:px-8">
-      <header className="bg-white/60 backdrop-blur-md rounded-full max-w-[1272px] mx-auto">
+      <header className="relative bg-white/95 shadow-sm rounded-full max-w-[1272px] mx-auto">
         <nav
           aria-label="Main"
           className="grid grid-cols-[1fr_auto] medium:grid-cols-[1fr_auto_1fr] items-center w-full h-16 small:h-20 px-5 small:px-8"
