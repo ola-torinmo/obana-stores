@@ -1,4 +1,5 @@
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import Image from "next/image"
 
 const Hero = () => {
   return (
@@ -6,9 +7,14 @@ const Hero = () => {
     // screen, and a forced 100dvh on phones hid everything below it).
     <section className="relative w-full h-[520px] small:h-[min(64vh,620px)] small:min-h-[500px] overflow-hidden">
       {/* Background image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/hero-bg.png')" }}
+      <Image
+        src="/hero-bg.png"
+        alt=""
+        fill
+        priority
+        // Wider than a phone screen because the photo is cropped to the hero's height
+        sizes="(max-width: 1023px) max(100vw, 640px), 100vw"
+        className="object-cover object-center"
       />
       {/* Softer overlay: enough for white text to stay readable, without the near-black screen */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/55" />
