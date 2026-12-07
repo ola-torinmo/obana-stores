@@ -64,7 +64,7 @@ function BuyNowButton({
       ? "bg-green-500 border-green-500 text-white"
       : state === "error"
       ? "border-red-400 text-red-500"
-      : "border-obana-pink text-obana-pink-text group-hover:bg-obana-pink group-hover:text-white"
+      : "border-obana-pink text-obana-pink-text group-hover:bg-obana-pink group-hover:text-[#101010]"
 
   return (
     <button
@@ -183,7 +183,7 @@ const ShopByCategoryClient = ({
                     />
                   ) : (
                     <LocalizedClientLink href={`/products/${product.handle}`}>
-                      <span className="mt-1 border border-obana-pink text-obana-pink-text text-[16px] small:text-xs font-semibold px-4 py-1 small:px-5 small:py-1.5 rounded-[100px] hover:bg-obana-pink hover:text-white transition-colors duration-200">
+                      <span className="mt-1 border border-obana-pink text-obana-pink-text text-[16px] small:text-xs font-semibold px-4 py-1 small:px-5 small:py-1.5 rounded-[100px] hover:bg-obana-pink hover:text-[#101010] transition-colors duration-200">
                         Buy now
                       </span>
                     </LocalizedClientLink>

@@ -81,7 +81,7 @@ export default function ComingSoonModal({
         {/* Close CTA */}
         <button
           onClick={onClose}
-          className="mt-8 px-8 py-2.5 rounded-full bg-obana-pink text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+          className="mt-8 px-8 py-2.5 rounded-full bg-obana-pink text-[#101010] text-sm font-semibold hover:opacity-90 transition-opacity"
         >
           Got it
         </button>

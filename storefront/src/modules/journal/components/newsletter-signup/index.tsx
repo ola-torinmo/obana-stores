@@ -35,12 +35,12 @@ export default function NewsletterSignup({ source = "journal", compact = false }
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="h-12 flex-1 rounded-full border border-grey-20 bg-white px-5 text-base focus:outline-none focus:ring-2 focus:ring-obana-pink"
+              className="h-12 small:flex-1 rounded-full border border-grey-20 bg-white px-5 text-base focus:outline-none focus:ring-2 focus:ring-obana-pink"
             />
             <button
               type="submit"
               disabled={pending}
-              className="h-12 rounded-full bg-obana-pink px-7 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+              className="h-12 rounded-full bg-obana-pink px-7 text-sm font-semibold text-[#101010] hover:opacity-90 disabled:opacity-60"
             >
               {pending ? "Subscribing…" : "Subscribe"}
             </button>

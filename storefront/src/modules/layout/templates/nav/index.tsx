@@ -10,7 +10,7 @@ import { GIFT_FINDER_LINK, NAV_LINKS } from "@modules/layout/components/nav-link
 export default async function Nav() {
   return (
     <div className="fixed top-4 small:top-10 left-0 right-0 z-50 px-4 small:px-8">
-      <header className="bg-white/60 backdrop-blur-md rounded-full max-w-[1272px] mx-auto">
+      <header className="relative bg-white/95 shadow-sm rounded-full max-w-[1272px] mx-auto">
         <nav
           aria-label="Main"
           className="grid grid-cols-[1fr_auto] medium:grid-cols-[1fr_auto_1fr] items-center w-full h-16 small:h-20 px-5 small:px-8"
@@ -48,7 +48,7 @@ export default async function Nav() {
           <div className="flex items-center gap-x-4 justify-self-end text-[#636363]">
             <LocalizedClientLink
               href={GIFT_FINDER_LINK.href}
-              className="hidden small:inline-flex h-10 items-center rounded-full bg-obana-pink px-5 text-sm font-semibold text-white hover:opacity-90 whitespace-nowrap"
+              className="hidden small:inline-flex h-10 items-center rounded-full bg-obana-pink px-5 text-sm font-semibold text-[#101010] hover:opacity-90 whitespace-nowrap"
               data-testid="nav-gift-finder"
             >
               {GIFT_FINDER_LINK.label}

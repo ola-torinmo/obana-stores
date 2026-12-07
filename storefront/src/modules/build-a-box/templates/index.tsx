@@ -296,7 +296,7 @@ export default function BuildABoxTemplate({
                 >
                   <span
                     className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                      step === n ? "bg-obana-pink text-white" : "border border-grey-30 text-grey-50"
+                      step === n ? "bg-obana-pink text-[#101010]" : "border border-grey-30 text-grey-50"
                     }`}
                   >
                     {n}
@@ -359,7 +359,7 @@ export default function BuildABoxTemplate({
                           {oos ? (
                             <span className="w-full text-center py-2 rounded-full border border-grey-20 text-xs text-grey-40">Out of stock</span>
                           ) : inBox ? (
-                            <button disabled className="w-full py-2 rounded-full bg-obana-pink text-white text-sm flex items-center justify-center gap-1.5">
+                            <button disabled className="w-full py-2 rounded-full bg-obana-pink text-[#101010] text-sm flex items-center justify-center gap-1.5">
                               <CheckIcon /> Added
                             </button>
                           ) : (
@@ -367,7 +367,7 @@ export default function BuildABoxTemplate({
                               onClick={() => addToBox(product)}
                               disabled={atMax}
                               className={`w-full py-2 rounded-full border text-sm transition-colors ${
-                                atMax ? "border-grey-20 text-grey-40 cursor-not-allowed" : "border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-white"
+                                atMax ? "border-grey-20 text-grey-40 cursor-not-allowed" : "border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-[#101010]"
                               }`}
                             >
                               Add to box
@@ -405,8 +405,8 @@ export default function BuildABoxTemplate({
                             onClick={() => setSelectedWrap(isSelected ? null : wrap)}
                             className={`w-full py-2 rounded-full border text-sm transition-colors ${
                               isSelected
-                                ? "bg-obana-pink border-obana-pink text-white"
-                                : "border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-white"
+                                ? "bg-obana-pink border-obana-pink text-[#101010]"
+                                : "border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-[#101010]"
                             }`}
                           >
                             {isSelected ? "Selected" : "Select option"}
@@ -444,7 +444,7 @@ export default function BuildABoxTemplate({
                   <button
                     onClick={handleSaveNote}
                     disabled={isNotePending || !note.trim()}
-                    className="px-6 py-2 rounded-full border border-obana-pink text-obana-pink-text text-sm hover:bg-obana-pink hover:text-white transition-colors disabled:opacity-50"
+                    className="px-6 py-2 rounded-full border border-obana-pink text-obana-pink-text text-sm hover:bg-obana-pink hover:text-[#101010] transition-colors disabled:opacity-50"
                   >
                     {isNotePending ? "Saving…" : "Add note"}
                   </button>
@@ -546,7 +546,7 @@ export default function BuildABoxTemplate({
                     className={`w-full py-3 rounded-full text-sm font-semibold transition-colors ${
                       (step === 1 && !canNext1) || (step === 2 && !canNext2)
                         ? "bg-grey-20 text-grey-40 cursor-not-allowed"
-                        : "bg-obana-pink text-white hover:opacity-90"
+                        : "bg-obana-pink text-[#101010] hover:opacity-90"
                     }`}
                   >
                     Next
@@ -555,7 +555,7 @@ export default function BuildABoxTemplate({
                   <button
                     onClick={handleAddToCart}
                     disabled={isCartPending}
-                    className="w-full py-3 rounded-full bg-obana-pink text-white text-sm font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity"
+                    className="w-full py-3 rounded-full bg-obana-pink text-[#101010] text-sm font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity"
                   >
                     {isCartPending ? "Adding to basket…" : "Add box to basket"}
                   </button>
@@ -584,7 +584,7 @@ export default function BuildABoxTemplate({
         <button
           type="button"
           onClick={() => document.getElementById("box-summary")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          className="h-11 rounded-full bg-obana-pink px-5 text-sm font-semibold text-white"
+          className="h-11 rounded-full bg-obana-pink px-5 text-sm font-semibold text-[#101010]"
         >
           View box
         </button>

@@ -30,7 +30,7 @@ const Summary = ({ cart }: SummaryProps) => {
         <LocalizedClientLink
           href={href}
           data-testid="checkout-button"
-          className="flex h-12 w-full items-center justify-center rounded-full bg-obana-pink text-base font-semibold text-white hover:opacity-90"
+          className="flex h-12 w-full items-center justify-center rounded-full bg-obana-pink text-base font-semibold text-[#101010] hover:opacity-90"
         >
           Go to checkout
         </LocalizedClientLink>
@@ -55,7 +55,7 @@ const Summary = ({ cart }: SummaryProps) => {
         </div>
         <LocalizedClientLink
           href={href}
-          className="flex h-11 items-center rounded-full bg-obana-pink px-6 text-sm font-semibold text-white"
+          className="flex h-11 items-center rounded-full bg-obana-pink px-6 text-sm font-semibold text-[#101010]"
         >
           Checkout
         </LocalizedClientLink>

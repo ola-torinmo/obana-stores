@@ -111,7 +111,7 @@ export default function GrabAndGoTemplate({
       aria-pressed={active}
       onClick={onClick}
       className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-        active ? "bg-obana-pink border-obana-pink text-white" : "border-grey-20 bg-white/70 text-[#101010] hover:border-obana-pink"
+        active ? "bg-obana-pink border-obana-pink text-[#101010]" : "border-grey-20 bg-white/70 text-[#101010] hover:border-obana-pink"
       }`}
     >
       {children}
@@ -225,7 +225,7 @@ export default function GrabAndGoTemplate({
                   <div className="mt-auto flex flex-col small:flex-row gap-3">
                     <LocalizedClientLink
                       href={`/products/${b.handle}`}
-                      className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-obana-pink px-6 text-sm font-semibold text-white hover:opacity-90"
+                      className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-obana-pink px-6 text-sm font-semibold text-[#101010] hover:opacity-90"
                     >
                       Add a message &amp; buy
                     </LocalizedClientLink>
@@ -233,7 +233,7 @@ export default function GrabAndGoTemplate({
                       type="button"
                       disabled={!inStock || !variantId || adding === b.id}
                       onClick={() => variantId && add(variantId, b.id)}
-                      className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-obana-pink px-6 text-sm font-semibold text-obana-pink-text hover:bg-obana-pink hover:text-white disabled:opacity-50"
+                      className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-obana-pink px-6 text-sm font-semibold text-obana-pink-text hover:bg-obana-pink hover:text-[#101010] disabled:opacity-50"
                       data-testid="gng-add"
                     >
                       {adding === b.id ? "Adding…" : added === b.id ? "Added to basket ✓" : "Add to basket"}

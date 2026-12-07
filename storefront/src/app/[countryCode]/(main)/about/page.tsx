@@ -92,7 +92,7 @@ export default function AboutPage() {
               </p>
               <LocalizedClientLink
                 href="/grab-and-go"
-                className="inline-flex items-center justify-center self-start mt-2 bg-obana-pink hover:opacity-90 text-white text-sm font-semibold px-7 py-3 rounded-full transition-opacity duration-200"
+                className="inline-flex items-center justify-center self-start mt-2 bg-obana-pink hover:opacity-90 text-[#101010] text-sm font-semibold px-7 py-3 rounded-full transition-opacity duration-200"
               >
                 Explore Grab &amp; Go
               </LocalizedClientLink>
@@ -109,7 +109,7 @@ export default function AboutPage() {
               </p>
               <LocalizedClientLink
                 href="/build-a-box"
-                className="inline-flex items-center justify-center self-start mt-2 border border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-white text-sm font-semibold px-7 py-3 rounded-full transition-colors duration-200"
+                className="inline-flex items-center justify-center self-start mt-2 border border-obana-pink text-obana-pink-text hover:bg-obana-pink hover:text-[#101010] text-sm font-semibold px-7 py-3 rounded-full transition-colors duration-200"
               >
                 Build your own box
               </LocalizedClientLink>
@@ -138,7 +138,7 @@ async function ReadMoreFromJummie() {
         </ul>
       ) : (
         <p className="mt-4 text-base text-[#636363] max-w-2xl">
-          Jummie&apos;s notes will appear here in <LocalizedClientLink href="/journal/category/a-note-from-jummie" className="text-obana-pink-text underline underline-offset-4">A Note from Jummie</LocalizedClientLink>.
+          Jummie&apos;s notes will appear here.
           Until then, there&apos;s plenty to read in <LocalizedClientLink href="/journal" className="text-obana-pink-text underline underline-offset-4">The Obana Journal</LocalizedClientLink>.
         </p>
       )}

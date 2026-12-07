@@ -39,7 +39,7 @@ export default function AddToCartButton({
         className={`w-full py-2 rounded-full text-sm font-medium transition-all ${
           added
             ? "bg-green-500 border border-green-500 text-white"
-            : "bg-obana-pink text-white hover:opacity-90"
+            : "bg-obana-pink text-[#101010] hover:opacity-90"
         } disabled:opacity-60`}
       >
         {isPending ? "Adding…" : added ? "Added!" : "Buy now"}
