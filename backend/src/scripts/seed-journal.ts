@@ -13,15 +13,25 @@ import { ARTICLES, AUTHORS, CATEGORIES } from "./journal-content"
  * values in journal-content.ts. Don't re-run after real editing has started.
  */
 export default async function seedJournal({ container }: ExecArgs) {
+  await loadJournalContent(container, { overwrite: true })
+}
+
+/** With overwrite off, existing categories, authors and articles are not changed. */
+export async function loadJournalContent(
+  container: ExecArgs["container"],
+  { overwrite }: { overwrite: boolean }
+) {
   const logger = container.resolve("logger")
   const journal: JournalModuleService = container.resolve(JOURNAL_MODULE)
 
   const catIds: Record<string, string> = {}
   for (const c of CATEGORIES) {
     const [existing] = await journal.listJournalCategories({ handle: c.handle }, { take: 1 })
-    const saved = existing
-      ? await journal.updateJournalCategories({ id: existing.id, ...c } as any)
-      : await journal.createJournalCategories(c as any)
+    const saved = !existing
+      ? await journal.createJournalCategories(c as any)
+      : overwrite
+        ? await journal.updateJournalCategories({ id: existing.id, ...c } as any)
+        : existing
     catIds[c.handle] = saved.id
   }
   logger.info(`Journal: ${CATEGORIES.length} categories ready`)
@@ -29,9 +39,11 @@ export default async function seedJournal({ container }: ExecArgs) {
   const authorIds: Record<string, string> = {}
   for (const a of AUTHORS) {
     const [existing] = await journal.listJournalAuthors({ handle: a.handle }, { take: 1 })
-    const saved = existing
-      ? await journal.updateJournalAuthors({ id: existing.id, ...a })
-      : await journal.createJournalAuthors(a)
+    const saved = !existing
+      ? await journal.createJournalAuthors(a)
+      : overwrite
+        ? await journal.updateJournalAuthors({ id: existing.id, ...a })
+        : existing
     authorIds[a.handle] = saved.id
   }
   logger.info(`Journal: ${AUTHORS.length} authors ready`)
@@ -62,6 +74,10 @@ export default async function seedJournal({ container }: ExecArgs) {
       author_id: authorIds[a.author],
     } as any
     const [existing] = await journal.listJournalArticles({ slug: a.slug }, { take: 1 })
+    if (existing && !overwrite) {
+      logger.info(`Journal: kept existing ${a.slug}`)
+      continue
+    }
     if (existing) await journal.updateJournalArticles({ id: existing.id, ...data })
     else await journal.createJournalArticles(data)
     const words = a.body.split(/\s+/).length
