@@ -1,4 +1,4 @@
-import { Text, Section, Hr } from '@react-email/components'
+import { Text, Section, Hr, Button, Link } from '@react-email/components'
 import * as React from 'react'
 import { Base } from './base'
 import { OrderDTO, OrderAddressDTO } from '@medusajs/framework/types'
@@ -14,6 +14,18 @@ export interface OrderPlacedTemplateProps {
   order: OrderDTO & { display_id: string; summary: { raw_current_order_total: { value: number } } }
   shippingAddress: OrderAddressDTO
   preview?: string
+  trackUrl?: string
+  contactEmail?: string
+}
+
+const money = (value: unknown, currency: string) => {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return `${value} ${currency}`
+  try {
+    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: (currency || 'gbp').toUpperCase() }).format(n)
+  } catch {
+    return `${n.toFixed(2)} ${currency}`
+  }
 }
 
 export const isOrderPlacedTemplateData = (data: any): data is OrderPlacedTemplateProps =>
@@ -21,7 +33,7 @@ export const isOrderPlacedTemplateData = (data: any): data is OrderPlacedTemplat
 
 export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
   PreviewProps: OrderPlacedPreviewProps
-} = ({ order, shippingAddress, preview = 'Your order has been placed!' }) => {
+} = ({ order, shippingAddress, preview = 'Your order has been placed!', trackUrl, contactEmail }) => {
   return (
     <Base preview={preview}>
       <Section>
@@ -34,20 +46,36 @@ export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
         </Text>
 
         <Text style={{ margin: '0 0 30px' }}>
-          Thank you for your recent order! Here are your order details:
+          Thank you for your order! It&apos;s confirmed and we&apos;re getting it ready. Keep this email: you&apos;ll need
+          your order number to check on it.
         </Text>
+
+        {trackUrl && (
+          <Section style={{ textAlign: 'center', margin: '0 0 30px' }}>
+            <Button
+              href={trackUrl}
+              style={{ backgroundColor: '#FF67B3', color: '#101010', padding: '14px 28px', borderRadius: '999px', fontWeight: 'bold', textDecoration: 'none' }}
+            >
+              Track your order
+            </Button>
+            <Text style={{ margin: '12px 0 0', fontSize: '14px', color: '#636363' }}>
+              Use order number {order.display_id} and this email address. Once it&apos;s posted, you&apos;ll see the Royal
+              Mail tracking number there too.
+            </Text>
+          </Section>
+        )}
 
         <Text style={{ fontSize: '18px', fontWeight: 'bold', margin: '0 0 10px' }}>
           Order Summary
         </Text>
         <Text style={{ margin: '0 0 5px' }}>
-          Order ID: {order.display_id}
+          Order number: {order.display_id}
         </Text>
         <Text style={{ margin: '0 0 5px' }}>
-          Order Date: {new Date(order.created_at).toLocaleDateString()}
+          Order date: {new Date(order.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
         </Text>
         <Text style={{ margin: '0 0 20px' }}>
-          Total: {order.summary.raw_current_order_total.value} {order.currency_code}
+          Total: {money(order.summary.raw_current_order_total.value, order.currency_code)}
         </Text>
 
         <Hr style={{ margin: '20px 0' }} />
@@ -59,10 +87,10 @@ export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
           {shippingAddress.address_1}
         </Text>
         <Text style={{ margin: '0 0 5px' }}>
-          {shippingAddress.city}, {shippingAddress.province} {shippingAddress.postal_code}
+          {[shippingAddress.city, shippingAddress.province, shippingAddress.postal_code].filter(Boolean).join(', ')}
         </Text>
         <Text style={{ margin: '0 0 20px' }}>
-          {shippingAddress.country_code}
+          {(shippingAddress.country_code ?? '').toUpperCase()}
         </Text>
 
         <Hr style={{ margin: '20px 0' }} />
@@ -95,12 +123,19 @@ export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
               padding: '8px',
               borderBottom: '1px solid #ddd'
             }}>
-              <Text>{item.title} - {item.product_title}</Text>
-              <Text>{item.quantity}</Text>
-              <Text>{item.unit_price} {order.currency_code}</Text>
+              <Text>{item.product_title || item.title}{item.variant_title && item.variant_title !== 'Default variant' ? ` (${item.variant_title})` : ''}</Text>
+              <Text>{Number(item.quantity)}</Text>
+              <Text>{money(item.unit_price, order.currency_code)}</Text>
             </div>
           ))}
         </div>
+
+        {contactEmail && (
+          <Text style={{ margin: '30px 0 0', fontSize: '14px', color: '#636363' }}>
+            Questions about your order? Just reply to this email or write to{' '}
+            <Link href={`mailto:${contactEmail}`}>{contactEmail}</Link>.
+          </Text>
+        )}
       </Section>
     </Base>
   )

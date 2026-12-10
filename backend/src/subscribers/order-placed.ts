@@ -2,6 +2,7 @@ import { Modules } from '@medusajs/framework/utils'
 import { INotificationModuleService, IOrderModuleService } from '@medusajs/framework/types'
 import { SubscriberArgs, SubscriberConfig } from '@medusajs/medusa'
 import { EmailTemplates } from '../modules/email-notifications/templates'
+import { STORE_CONTACT_EMAIL, STOREFRONT_URL } from '../lib/constants'
 
 export default async function orderPlacedHandler({
   event: { data },
@@ -20,11 +21,13 @@ export default async function orderPlacedHandler({
       template: EmailTemplates.ORDER_PLACED,
       data: {
         emailOptions: {
-          replyTo: 'info@example.com',
-          subject: 'Your order has been placed'
+          replyTo: STORE_CONTACT_EMAIL,
+          subject: `Your Obana order #${(order as any).display_id} is confirmed`
         },
         order,
         shippingAddress,
+        trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${(order as any).display_id}`,
+        contactEmail: STORE_CONTACT_EMAIL,
         preview: 'Thank you for your order!'
       }
     })

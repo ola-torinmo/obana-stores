@@ -1,5 +1,6 @@
 import { Heading } from "@medusajs/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { STORE_INFO } from "@lib/store-info"
 import React from "react"
 
 const Help = () => {
@@ -9,12 +10,14 @@ const Help = () => {
       <div className="text-base-regular my-2">
         <ul className="gap-y-2 flex flex-col">
           <li>
-            <LocalizedClientLink href="/contact">Contact</LocalizedClientLink>
+            <LocalizedClientLink href="/track-order" className="underline">
+              Track your order
+            </LocalizedClientLink>
           </li>
           <li>
-            <LocalizedClientLink href="/contact">
-              Returns & Exchanges
-            </LocalizedClientLink>
+            <a href={STORE_INFO.contact.whatsappUrl} target="_blank" rel="noreferrer" className="underline">
+              Message us on WhatsApp {STORE_INFO.contact.whatsappDisplay}
+            </a>
           </li>
         </ul>
       </div>

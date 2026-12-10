@@ -105,3 +105,22 @@ export const WORKER_MODE =
  * Disable Admin
  */
 export const SHOULD_DISABLE_ADMIN = process.env.MEDUSA_DISABLE_ADMIN === 'true'
+
+/**
+ * Where customers' replies to store emails go (order confirmations, invites).
+ */
+export const STORE_CONTACT_EMAIL = process.env.STORE_CONTACT_EMAIL || 'Obanacompany@gmail.com'
+
+/**
+ * Who gets the "New order" email for every order. Several addresses can be
+ * given, separated by commas.
+ */
+export const STORE_ORDER_ALERT_EMAILS = (process.env.STORE_ORDER_ALERT_EMAIL || STORE_CONTACT_EMAIL)
+  .split(',')
+  .map((e) => e.trim())
+  .filter(Boolean)
+
+/**
+ * Public address of the storefront, used for links in emails.
+ */
+export const STOREFRONT_URL = (process.env.STOREFRONT_URL || 'https://www.theobanacompany.co.uk').replace(/\/+$/, '')
