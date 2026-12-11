@@ -78,6 +78,15 @@ export const RESEND_API_KEY = process.env.RESEND_API_KEY;
 export const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || process.env.RESEND_FROM;
 
 /**
+ * (optional) Store details used in customer emails (order receipts etc.)
+ * STORE_SUPPORT_EMAIL is used as the reply-to, so customers can just hit reply.
+ */
+export const STORE_NAME = process.env.STORE_NAME || 'The Obana Company'
+export const STOREFRONT_URL = (process.env.STOREFRONT_URL || 'https://theobanacompany.co.uk').replace(/\/$/, '')
+export const STORE_SUPPORT_EMAIL = process.env.STORE_SUPPORT_EMAIL
+export const STORE_INSTAGRAM = process.env.STORE_INSTAGRAM || 'theobanacompany'
+
+/**
  * (optionl) SendGrid API Key and from Email - do not set if using Resend
  */
 export const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;

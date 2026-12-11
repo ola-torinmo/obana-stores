@@ -237,7 +237,7 @@ const medusaConfig = {
   ]
 };
 
-console.log(JSON.stringify(medusaConfig, null, 2));
+// Don't log medusaConfig - it contains API keys, DB URL and secrets, which would end up in Railway logs.
 export default defineConfig(medusaConfig);
 
 
