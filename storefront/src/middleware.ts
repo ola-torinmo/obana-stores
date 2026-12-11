@@ -6,6 +6,20 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
 const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
 const DEFAULT_REGION = process.env.NEXT_PUBLIC_DEFAULT_REGION || "gb"
 
+// Obana sells in the UK only (GBP prices, Royal Mail). Visitors are never
+// geo-redirected to other regions: IP location is unreliable (VPNs, iCloud
+// Private Relay, roaming) and sent English-speaking customers to /de, where
+// products have no prices. Add codes here (comma-separated) to open a market.
+const SUPPORTED_COUNTRIES = (
+  process.env.NEXT_PUBLIC_SUPPORTED_COUNTRIES || DEFAULT_REGION
+)
+  .split(",")
+  .map((c) => c.trim().toLowerCase())
+  .filter(Boolean)
+
+// Staging and previews must not be indexed by search engines.
+const NOINDEX = process.env.NEXT_PUBLIC_NOINDEX === "true"
+
 const regionMapCache = {
   regionMap: new Map<string, HttpTypes.StoreRegion>(),
   regionMapUpdated: Date.now(),
@@ -49,33 +63,18 @@ async function getCountryCode(
   regionMap: Map<string, HttpTypes.StoreRegion | number>
 ) {
   try {
-    let countryCode
-
-    // Vercel geo header
-    const vercelCountryCode = request.headers
-      .get("x-vercel-ip-country")
-      ?.toLowerCase()
-
-    // Railway / Cloudflare geo header
-    const cfCountryCode = request.headers
-      .get("cf-ipcountry")
-      ?.toLowerCase()
-
     const urlCountryCode = request.nextUrl.pathname.split("/")[1]?.toLowerCase()
 
-    if (urlCountryCode && regionMap.has(urlCountryCode)) {
-      countryCode = urlCountryCode
-    } else if (vercelCountryCode && regionMap.has(vercelCountryCode)) {
-      countryCode = vercelCountryCode
-    } else if (cfCountryCode && regionMap.has(cfCountryCode)) {
-      countryCode = cfCountryCode
-    } else if (regionMap.has(DEFAULT_REGION)) {
-      countryCode = DEFAULT_REGION
-    } else if (regionMap.keys().next().value) {
-      countryCode = regionMap.keys().next().value
+    if (
+      urlCountryCode &&
+      SUPPORTED_COUNTRIES.includes(urlCountryCode) &&
+      regionMap.has(urlCountryCode)
+    ) {
+      return urlCountryCode
     }
 
-    return countryCode
+    const fallback = SUPPORTED_COUNTRIES.find((c) => regionMap.has(c))
+    return fallback ?? (regionMap.keys().next().value as string | undefined)
   } catch (error) {
     if (process.env.NODE_ENV === "development") {
       console.error(
@@ -97,19 +96,28 @@ export async function middleware(request: NextRequest) {
 
   const countryCode = regionMap && (await getCountryCode(request, regionMap))
 
-  const urlHasCountryCode =
-    countryCode && request.nextUrl.pathname.split("/")[1].includes(countryCode)
+  const firstSegment = request.nextUrl.pathname.split("/")[1]?.toLowerCase() ?? ""
+  const urlHasCountryCode = !!countryCode && firstSegment === countryCode
 
   if (
     urlHasCountryCode &&
     (!isOnboarding || onboardingCookie) &&
     (!cartId || cartIdCookie)
   ) {
-    return NextResponse.next()
+    const res = NextResponse.next()
+    if (NOINDEX) res.headers.set("X-Robots-Tag", "noindex, nofollow")
+    return res
   }
 
+  // An unsupported country in the URL (e.g. an old /de/... link) keeps the
+  // rest of its path and moves to the supported country: /de/store -> /gb/store
+  const pathWithoutUnsupportedCountry =
+    !urlHasCountryCode && regionMap.has(firstSegment)
+      ? request.nextUrl.pathname.slice(firstSegment.length + 1) || "/"
+      : request.nextUrl.pathname
+
   const redirectPath =
-    request.nextUrl.pathname === "/" ? "" : request.nextUrl.pathname
+    pathWithoutUnsupportedCountry === "/" ? "" : pathWithoutUnsupportedCountry
 
   const queryString = request.nextUrl.search ? request.nextUrl.search : ""
 
@@ -132,9 +140,10 @@ export async function middleware(request: NextRequest) {
     response.cookies.set("_medusa_onboarding", "true", { maxAge: 60 * 60 * 24 })
   }
 
+  if (NOINDEX) response.headers.set("X-Robots-Tag", "noindex, nofollow")
   return response
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.png|.*\\.jpg|.*\\.gif|.*\\.svg).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.png|.*\\.jpg|.*\\.gif|.*\\.svg|.*\\.ttf|.*\\.otf|.*\\.woff2?).*)"],
 }

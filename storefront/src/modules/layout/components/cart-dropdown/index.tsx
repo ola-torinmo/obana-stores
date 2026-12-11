@@ -36,7 +36,7 @@ function QuantityControl({
       <button
         onClick={() => change(-1)}
         disabled={isPending || quantity <= 1}
-        className="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 text-xs disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink transition-colors"
+        className="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 text-xs disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink-text transition-colors"
       >
         −
       </button>
@@ -46,7 +46,7 @@ function QuantityControl({
       <button
         onClick={() => change(1)}
         disabled={isPending}
-        className="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 text-xs disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink transition-colors"
+        className="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 text-xs disabled:opacity-40 hover:border-obana-pink hover:text-obana-pink-text transition-colors"
       >
         +
       </button>
@@ -100,7 +100,7 @@ const CartDropdown = ({
       <Bag size={24} className="text-[#636363]" aria-hidden="true" />
       <span className="sr-only">Cart</span>
       {totalItems > 0 && (
-        <span className="absolute -top-1.5 -right-1.5 bg-obana-pink text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+        <span className="absolute -top-1.5 -right-1.5 bg-obana-pink text-[#101010] text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
           {totalItems}
         </span>
       )}
@@ -193,7 +193,7 @@ const CartDropdown = ({
                     </span>
                   </div>
                   <LocalizedClientLink href="/cart" passHref>
-                    <Button className="w-full !bg-obana-pink !border-obana-pink hover:!opacity-90" size="large" data-testid="go-to-cart-button">
+                    <Button className="w-full !bg-obana-pink !text-[#101010] !border-obana-pink hover:!opacity-90" size="large" data-testid="go-to-cart-button">
                       Go to cart
                     </Button>
                   </LocalizedClientLink>
@@ -201,7 +201,7 @@ const CartDropdown = ({
               </>
             ) : (
               <div className="flex py-16 flex-col gap-y-4 items-center justify-center">
-                <div className="bg-obana-pink text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-white">
+                <div className="bg-obana-pink text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-[#101010]">
                   <span>0</span>
                 </div>
                 <span>Your shopping bag is empty.</span>
@@ -209,7 +209,7 @@ const CartDropdown = ({
                   <LocalizedClientLink href="/store">
                     <>
                       <span className="sr-only">Go to all products page</span>
-                      <Button onClick={close} className="bg-obana-pink hover:bg-obana-pink-light border-none">Explore products</Button>
+                      <Button onClick={close} className="bg-obana-pink enabled:!text-[#101010] hover:bg-obana-pink-light border-none">Explore products</Button>
                     </>
                   </LocalizedClientLink>
                 </div>

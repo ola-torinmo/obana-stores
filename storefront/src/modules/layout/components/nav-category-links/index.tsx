@@ -40,7 +40,7 @@ export default function NavCategoryLinks() {
           key={handle}
           href={`/${countryCode}/?category=${handle}`}
           onClick={(e) => handleClick(e, handle)}
-          className="text-[16px] text-[#636363] hover:text-obana-pink transition-colors cursor-pointer"
+          className="text-[16px] text-[#636363] hover:text-obana-pink-text transition-colors cursor-pointer"
         >
           {label}
         </a>

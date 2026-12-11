@@ -59,6 +59,8 @@ const medusaConfig = {
     disable: SHOULD_DISABLE_ADMIN,
   },
   modules: [
+    // The Obana Journal (articles, categories, authors, newsletter subscribers)
+    { resolve: './src/modules/journal' },
     // {
     //   key: Modules.FILE,
     //   resolve: '@medusajs/file',

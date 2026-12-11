@@ -48,7 +48,7 @@ export default function ComingSoonModal({
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center text-[#636363] hover:bg-obana-mauve/20 hover:text-obana-pink transition-colors"
+          className="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center text-[#636363] hover:bg-obana-mauve/20 hover:text-obana-pink-text transition-colors"
           aria-label="Close"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -81,7 +81,7 @@ export default function ComingSoonModal({
         {/* Close CTA */}
         <button
           onClick={onClose}
-          className="mt-8 px-8 py-2.5 rounded-full bg-obana-pink text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+          className="mt-8 px-8 py-2.5 rounded-full bg-obana-pink text-[#101010] text-sm font-semibold hover:opacity-90 transition-opacity"
         >
           Got it
         </button>

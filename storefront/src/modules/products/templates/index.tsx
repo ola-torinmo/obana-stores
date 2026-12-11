@@ -6,6 +6,7 @@ import ProductInfo, { ProductTitle } from "@modules/products/templates/product-i
 import { notFound } from "next/navigation"
 import ProductActionsWrapper from "./product-actions-wrapper"
 import { HttpTypes } from "@medusajs/types"
+import JournalSection from "@modules/journal/components/journal-section"
 
 type ProductTemplateProps = {
   product: HttpTypes.StoreProduct
@@ -22,6 +23,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
   }
 
   return (
+    <>
     <div className="max-w-[1440px] mx-auto px-4 small:px-14">
       {/* Space below the fixed nav comes from NavSpacer in the (main) layout */}
       <div
@@ -48,7 +50,11 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
       <div className="pt-20 small:pt-[104px] pb-16 small:pb-24">
         <ProductFaq />
       </div>
-    </div>
+      </div>
+
+      {/* Journal articles that recommend this product (hidden if none) */}
+      <JournalSection product={product.handle ?? undefined} title="Related reading" />
+    </>
   )
 }
 

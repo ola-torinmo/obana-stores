@@ -1,6 +1,8 @@
 "use client"
 
-import { useCallback, useContext, useEffect, useMemo, useState } from "react"
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import { convertToLocale } from "@lib/util/money"
+import PaymentButton from "@modules/checkout/components/payment-button"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { RadioGroup } from "@headlessui/react"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -82,26 +84,15 @@ const Payment = ({
     })
   }
 
-  const handleSubmit = async () => {
+  // Choosing a payment method starts its secure session straight away, so the
+  // card form appears without an extra "Enter card details" click.
+  const selectPayment = async (providerId: string) => {
+    setSelectedPaymentMethod(providerId)
+    if (activeSession?.provider_id === providerId) return
     setIsLoading(true)
+    setError(null)
     try {
-      const shouldInputCard =
-        isStripeFunc(selectedPaymentMethod) && !activeSession
-
-      if (!activeSession) {
-        await initiatePaymentSession(cart, {
-          provider_id: selectedPaymentMethod,
-        })
-      }
-
-      if (!shouldInputCard) {
-        return router.push(
-          pathname + "?" + createQueryString("step", "review"),
-          {
-            scroll: false,
-          }
-        )
-      }
+      await initiatePaymentSession(cart, { provider_id: providerId })
     } catch (err: any) {
       setError(err.message)
     } finally {
@@ -113,13 +104,23 @@ const Payment = ({
     setError(null)
   }, [isOpen])
 
+  // Only one way to pay? Get it ready as soon as the step opens.
+  const autoStarted = useRef(false)
+  useEffect(() => {
+    if (!isOpen || autoStarted.current || paidByGiftcard) return
+    if (activeSession || availablePaymentMethods?.length !== 1) return
+    autoStarted.current = true
+    selectPayment(availablePaymentMethods[0].id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, activeSession, availablePaymentMethods, paidByGiftcard])
+
   return (
-    <div className="bg-obana-cream">
+    <div>
       <div className="flex flex-row items-center justify-between mb-6">
         <Heading
           level="h2"
           className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline",
+            "flex flex-row gap-x-2 items-baseline font-heading font-bold text-[24px] small:text-[28px] leading-tight text-[#101010]",
             {
               "opacity-50 pointer-events-none select-none":
                 !isOpen && !paymentReady,
@@ -133,7 +134,7 @@ const Payment = ({
           <Text>
             <button
               onClick={handleEdit}
-              className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+              className="text-obana-pink-text underline underline-offset-4 hover:opacity-80"
               data-testid="edit-payment-button"
             >
               Edit
@@ -152,9 +153,11 @@ const Payment = ({
 
           {!paidByGiftcard && availablePaymentMethods?.length > 0 && (
             <>
+              {/* Only show a choice when there is one to make */}
+              {availablePaymentMethods.length > 1 && (
               <RadioGroup
                 value={selectedPaymentMethod}
-                onChange={(value: string) => setSelectedPaymentMethod(value)}
+                onChange={(value: string) => selectPayment(value)}
               >
                 {availablePaymentMethods
                   .sort((a, b) => {
@@ -171,10 +174,16 @@ const Payment = ({
                     )
                   })}
               </RadioGroup>
+              )}
+              {isLoading && !activeSession && (
+                <Text className="txt-medium text-ui-fg-subtle" aria-live="polite">
+                  Preparing secure payment…
+                </Text>
+              )}
               {isStripe && stripeReady && (
-                <div className="mt-5 transition-all duration-150 ease-in-out">
+                <div className="mt-2 transition-all duration-150 ease-in-out">
                   <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                    Enter your card details:
+                    Card details
                   </Text>
 
                   <CardElement
@@ -216,21 +225,24 @@ const Payment = ({
             data-testid="payment-method-error-message"
           />
 
-          <Button
-            size="large"
-            className="mt-6 bg-obana-pink border-none"
-            onClick={handleSubmit}
-            isLoading={isLoading}
-            disabled={
-              (isStripe && !cardComplete) ||
-              (!selectedPaymentMethod && !paidByGiftcard)
-            }
-            data-testid="submit-payment-button"
-          >
-            {!activeSession && isStripeFunc(selectedPaymentMethod)
-              ? " Enter card details"
-              : "Continue to review"}
-          </Button>
+          {/* Review is folded into this step: total, terms and Place order together */}
+          {activeSession && (
+            <div className="mt-6 flex flex-col gap-3" data-testid="place-order-block">
+              <p className="txt-medium text-ui-fg-base">
+                Total to pay:{" "}
+                <strong data-testid="checkout-total">
+                  {convertToLocale({ amount: cart.total ?? 0, currency_code: cart.currency_code })}
+                </strong>{" "}
+                <span className="text-ui-fg-subtle">(including delivery)</span>
+              </p>
+              <p className="text-small-regular text-ui-fg-subtle max-w-xl">
+                Your card is charged when you place the order. Payments are processed securely by Stripe.
+              </p>
+              <div className="max-w-xs">
+                <PaymentButton cart={cart} data-testid="submit-order-button" />
+              </div>
+            </div>
+          )}
         </div>
 
         <div className={isOpen ? "hidden" : "block"}>
@@ -284,7 +296,6 @@ const Payment = ({
           ) : null}
         </div>
       </div>
-      <Divider className="mt-8" />
     </div>
   )
 }

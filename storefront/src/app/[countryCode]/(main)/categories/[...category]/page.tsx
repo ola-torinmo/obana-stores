@@ -5,6 +5,8 @@ import { getCategoryByHandle, listCategories } from "@lib/data/categories"
 import { listRegions } from "@lib/data/regions"
 import { StoreProductCategory, StoreRegion } from "@medusajs/types"
 import CategoryTemplate from "@modules/categories/templates"
+import JournalSection from "@modules/journal/components/journal-section"
+import { getBaseURL } from "@lib/util/env"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
 type Props = {
@@ -57,10 +59,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${title} category.`
 
     return {
-      title: `${title} | Medusa Store`,
+      title: `${title} | The Obana Company`,
       description,
       alternates: {
-        canonical: `${params.category.join("/")}`,
+        // Was relative ("pregnancy"), which resolved to a non-existent URL
+        canonical: `${getBaseURL()}/${params.countryCode}/categories/${params.category.join("/")}`,
       },
     }
   } catch (error) {
@@ -79,12 +82,21 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     notFound()
   }
 
+  const leaf = product_categories[product_categories.length - 1]
+
   return (
-    <CategoryTemplate
-      categories={product_categories}
-      sortBy={sortBy}
-      page={page}
-      countryCode={params.countryCode}
-    />
+    <>
+      <CategoryTemplate
+        categories={product_categories}
+        sortBy={sortBy}
+        page={page}
+        countryCode={params.countryCode}
+      />
+      <JournalSection
+        shopCategory={leaf?.handle}
+        title={`Reading for ${leaf?.name?.toLowerCase() ?? "you"}`}
+        intro="Gentle, practical articles from The Obana Journal."
+      />
+    </>
   )
 }

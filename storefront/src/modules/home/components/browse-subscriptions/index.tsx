@@ -47,7 +47,7 @@ const BrowseSubscriptions = () => {
                 <span className="text-[#636363] text-sm">{sub.price}</span>
                 <button
                   onClick={() => setModalOpen(true)}
-                  className="border border-obana-pink text-obana-pink text-xs small:text-[12px] font-semibold px-5 small:px-4 py-2 rounded-[100px] hover:bg-obana-pink hover:text-white transition-colors duration-200 mb-4"
+                  className="border border-obana-pink text-obana-pink-text text-xs small:text-[12px] font-semibold px-5 small:px-4 py-2 rounded-[100px] hover:bg-obana-pink hover:text-[#101010] transition-colors duration-200 mb-4"
                 >
                   Get started
                 </button>
