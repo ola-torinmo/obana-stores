@@ -1,28 +1,8 @@
-import {
-  Body,
-  Column,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Img,
-  Link,
-  Preview,
-  Row,
-  Section,
-  Text,
-} from '@react-email/components'
+import { Column, Hr, Img, Row, Section, Text } from '@react-email/components'
 import * as React from 'react'
+import { Button, C, FounderNote, heading, Help, Hero, Progress, SANS, Shell, small, text } from './obana-email'
 
 export const ORDER_PLACED = 'order-placed'
-
-// Obana brand colours (from the storefront's tailwind config / logo)
-const PINK = '#E495C0'
-const BROWN = '#3D2420'
-const BROWN_LIGHT = '#6B4040'
-const CREAM = '#F1EAE1'
-const LINE = '#EADFD3'
 
 export interface ReceiptItem {
   id: string
@@ -100,23 +80,13 @@ const countryName = (code: string) => {
   }
 }
 
-const label: React.CSSProperties = {
-  margin: '0 0 6px',
-  fontSize: '11px',
-  letterSpacing: '1.5px',
-  textTransform: 'uppercase',
-  color: BROWN_LIGHT,
-}
-const body: React.CSSProperties = { margin: 0, fontSize: '14px', lineHeight: '22px', color: BROWN }
-const muted: React.CSSProperties = { ...body, fontSize: '13px', color: BROWN_LIGHT }
-
-const TotalRow = ({ name, value, strong }: { name: string; value: string; strong?: boolean }) => (
+const Line = ({ name, value, strong }: { name: string; value: string; strong?: boolean }) => (
   <Row>
-    <Column style={{ padding: '3px 0' }}>
-      <Text style={strong ? { ...body, fontSize: '16px', fontWeight: 700 } : muted}>{name}</Text>
+    <Column style={{ padding: '4px 0' }}>
+      <Text style={strong ? { ...text, fontWeight: 700, fontSize: '17px' } : small}>{name}</Text>
     </Column>
-    <Column align="right" style={{ padding: '3px 0' }}>
-      <Text style={strong ? { ...body, fontSize: '16px', fontWeight: 700 } : body}>{value}</Text>
+    <Column align="right" style={{ padding: '4px 0' }}>
+      <Text style={strong ? { ...text, fontWeight: 700, fontSize: '17px' } : { ...text, fontSize: '14px' }}>{value}</Text>
     </Column>
   </Row>
 )
@@ -126,177 +96,107 @@ export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
 } = ({ storeName, storefrontUrl, logoUrl, supportEmail, instagram, trackUrl, preview, order }) => {
   const c = order.currencyCode
   const addr = order.shippingAddress
-  const hello = order.customerFirstName ? `Thanks for your order, ${order.customerFirstName}!` : 'Thanks for your order!'
+  const name = order.customerFirstName?.trim()
+  const count = order.items.reduce((n, i) => n + i.quantity, 0)
 
   return (
-    <Html lang="en">
-      <Head />
-      <Preview>{preview ?? `Your receipt for order #${order.displayId}`}</Preview>
-      <Body style={{ backgroundColor: CREAM, margin: 0, padding: '24px 0', fontFamily: 'Helvetica, Arial, sans-serif' }}>
-        <Container style={{ maxWidth: '560px', width: '100%', margin: '0 auto' }}>
-          {/* Logo */}
-          <Section style={{ textAlign: 'center', padding: '8px 0 20px' }}>
-            <Link href={storefrontUrl}>
-              {logoUrl ? (
-                <Img src={logoUrl} alt={storeName} width="150" style={{ margin: '0 auto', display: 'block' }} />
+    <Shell
+      preview={preview ?? `Thank you${name ? `, ${name}` : ''}! Your order #${order.displayId} is in and we're getting it ready.`}
+      storeName={storeName}
+      storefrontUrl={storefrontUrl}
+      logoUrl={logoUrl}
+      instagram={instagram}
+      reason={`You're getting this email because you placed an order with ${storeName}.`}
+    >
+      <Hero eyebrow={`Order #${order.displayId} · ${longDate(order.createdAt)}`} title={name ? `Thank you, ${name}.` : 'Thank you for your order.'}>
+        Your order is in and we're getting it ready. We'll email you again as soon as it's on its way.
+      </Hero>
+
+      <Progress done={1} />
+      {trackUrl ? <Button href={trackUrl}>Track your order</Button> : null}
+
+      {/* What's in it */}
+      <Section style={{ padding: '30px 32px 0' }}>
+        <Text style={{ ...heading(20), marginBottom: '6px' }}>
+          Your order <span style={{ fontFamily: SANS, fontSize: '14px', color: C.brownLight }}>({count} item{count === 1 ? '' : 's'})</span>
+        </Text>
+        {order.items.map((item) => (
+          <Row key={item.id} style={{ borderBottom: `1px solid ${C.line}` }}>
+            <Column width="84" style={{ padding: '14px 14px 14px 0', verticalAlign: 'middle' }}>
+              {item.thumbnail ? (
+                <Img src={item.thumbnail} alt="" width="70" height="70" style={{ borderRadius: '12px', objectFit: 'cover', backgroundColor: C.cream, display: 'block' }} />
               ) : (
-                <Text style={{ ...body, fontSize: '22px', fontWeight: 700, color: PINK }}>{storeName}</Text>
+                <div style={{ width: '70px', height: '70px', borderRadius: '12px', backgroundColor: C.blush }} />
               )}
-            </Link>
-          </Section>
-
-          {/* Card */}
-          <Section style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', padding: '32px 28px' }}>
-            <Text style={label}>Order #{order.displayId} · {longDate(order.createdAt)}</Text>
-            <Heading as="h1" style={{ margin: '0 0 12px', fontSize: '24px', lineHeight: '30px', color: BROWN }}>
-              {hello}
-            </Heading>
-            <Text style={{ ...body, margin: '0 0 24px' }}>
-              We've received your order and we're getting it ready. Here's your receipt.
-            </Text>
-
-            {/* Items */}
-            <Hr style={{ borderColor: LINE, margin: '0 0 8px' }} />
-            {order.items.map((item) => (
-              <Row key={item.id} style={{ borderBottom: `1px solid ${LINE}` }}>
-                {item.thumbnail ? (
-                  <Column width="68" style={{ padding: '12px 12px 12px 0', verticalAlign: 'top' }}>
-                    <Img
-                      src={item.thumbnail}
-                      alt={item.title}
-                      width="56"
-                      height="56"
-                      style={{ borderRadius: '8px', objectFit: 'cover', backgroundColor: CREAM }}
-                    />
-                  </Column>
-                ) : null}
-                <Column style={{ padding: '12px 0', verticalAlign: 'top' }}>
-                  <Text style={{ ...body, fontWeight: 700 }}>{item.title}</Text>
-                  {item.variant ? <Text style={muted}>{item.variant}</Text> : null}
-                  <Text style={muted}>
-                    Qty {item.quantity}
-                    {item.quantity > 1 ? ` × ${money(item.unitPrice, c)}` : ''}
-                  </Text>
-                </Column>
-                <Column align="right" style={{ padding: '12px 0', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
-                  <Text style={body}>{money(item.lineTotal, c)}</Text>
-                </Column>
-              </Row>
-            ))}
-
-            {/* Totals */}
-            <Section style={{ padding: '12px 0 0' }}>
-              <TotalRow name="Subtotal" value={money(order.subtotal, c)} />
-              <TotalRow
-                name={order.shippingMethod ? `Delivery (${order.shippingMethod})` : 'Delivery'}
-                value={order.shippingTotal > 0 ? money(order.shippingTotal, c) : 'Free'}
-              />
-              {order.discountTotal > 0 ? (
-                <TotalRow name="Discount" value={`-${money(order.discountTotal, c)}`} />
-              ) : null}
-              <Hr style={{ borderColor: LINE, margin: '8px 0' }} />
-              <TotalRow name="Total paid" value={money(order.total, c)} strong />
-              {order.taxTotal > 0 ? (
-                <Text style={{ ...muted, fontSize: '12px', textAlign: 'right' }}>
-                  Includes {money(order.taxTotal, c)} tax
-                </Text>
-              ) : null}
-            </Section>
-
-            {/* Delivery address */}
-            <Section style={{ marginTop: '28px', backgroundColor: CREAM, borderRadius: '8px', padding: '16px 18px' }}>
-              <Text style={label}>Delivering to</Text>
-              <Text style={body}>{addr.name}</Text>
-              {addr.company ? <Text style={body}>{addr.company}</Text> : null}
-              <Text style={body}>{addr.address1}</Text>
-              {addr.address2 ? <Text style={body}>{addr.address2}</Text> : null}
-              <Text style={body}>
-                {addr.city}
-                {addr.province ? `, ${addr.province}` : ''}
+            </Column>
+            <Column style={{ padding: '14px 0', verticalAlign: 'middle' }}>
+              <Text style={{ ...text, fontWeight: 600 }}>{item.title}</Text>
+              <Text style={small}>
+                {item.variant ? `${item.variant} · ` : ''}Qty {item.quantity}
               </Text>
-              <Text style={body}>{addr.postalCode}</Text>
-              <Text style={body}>{countryName(addr.countryCode)}</Text>
-            </Section>
+            </Column>
+            <Column align="right" style={{ padding: '14px 0', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+              <Text style={text}>{money(item.lineTotal, c)}</Text>
+            </Column>
+          </Row>
+        ))}
+        <Section style={{ padding: '12px 0 0' }}>
+          <Line name="Subtotal" value={money(order.subtotal, c)} />
+          <Line
+            name={order.shippingMethod ? `Delivery · ${order.shippingMethod}` : 'Delivery'}
+            value={order.shippingTotal > 0 ? money(order.shippingTotal, c) : 'Free'}
+          />
+          {order.discountTotal > 0 ? <Line name="Discount" value={`-${money(order.discountTotal, c)}`} /> : null}
+          <Hr style={{ borderColor: C.line, margin: '10px 0' }} />
+          <Line name="Total paid" value={money(order.total, c)} strong />
+          {order.taxTotal > 0 ? (
+            <Text style={{ ...small, fontSize: '12px', textAlign: 'right' }}>Includes {money(order.taxTotal, c)} tax</Text>
+          ) : null}
+        </Section>
+      </Section>
 
-            {/* Track your order */}
-            {trackUrl ? (
-              <Section style={{ marginTop: '24px', textAlign: 'center' }}>
-                <Link
-                  href={trackUrl}
-                  style={{ display: 'inline-block', backgroundColor: BROWN, color: '#FFFFFF', fontWeight: 600, fontSize: '15px', textDecoration: 'none', borderRadius: '999px', padding: '12px 26px' }}
-                >
-                  Track your order
-                </Link>
-                <Text style={{ ...muted, fontSize: '13px', margin: '10px 0 0' }}>
-                  You'll see when it's packed and posted, with the tracking number.
-                </Text>
-              </Section>
-            ) : null}
+      {/* Where it's going */}
+      <Section style={{ padding: '24px 32px 22px' }}>
+        <Text style={{ ...small, fontWeight: 700, color: C.brown, marginBottom: '4px' }}>Delivering to</Text>
+        <Text style={text}>
+          {[addr.name, addr.company, addr.address1, addr.address2, [addr.city, addr.province].filter(Boolean).join(', '), addr.postalCode, countryName(addr.countryCode)]
+            .filter(Boolean)
+            .join(', ')}
+        </Text>
+      </Section>
 
-            {/* Help */}
-            <Text style={{ ...muted, margin: '28px 0 0' }}>
-              Questions about your order?{' '}
-              {supportEmail ? (
-                <>
-                  Just reply to this email or write to{' '}
-                  <Link href={`mailto:${supportEmail}`} style={{ color: BROWN, textDecoration: 'underline' }}>
-                    {supportEmail}
-                  </Link>
-                  .
-                </>
-              ) : (
-                <>Just reply to this email.</>
-              )}
-            </Text>
-          </Section>
+      <FounderNote photoUrl={`${storefrontUrl}/email/jummie.jpg`}>
+        Thank you for choosing Obana. Every order means so much to us, and I hope what's inside brings a little comfort and joy.
+      </FounderNote>
 
-          {/* Footer */}
-          <Section style={{ textAlign: 'center', padding: '20px 0 8px' }}>
-            <Text style={{ ...muted, fontSize: '12px' }}>
-              <Link href={storefrontUrl} style={{ color: BROWN_LIGHT }}>
-                {storefrontUrl.replace(/^https?:\/\//, '')}
-              </Link>
-              {instagram ? (
-                <>
-                  {'  ·  '}
-                  <Link href={`https://instagram.com/${instagram}`} style={{ color: BROWN_LIGHT }}>
-                    @{instagram}
-                  </Link>
-                </>
-              ) : null}
-            </Text>
-            <Text style={{ ...muted, fontSize: '12px' }}>
-              You're getting this email because you placed an order with {storeName}.
-            </Text>
-          </Section>
-        </Container>
-      </Body>
-    </Html>
+      <Help supportEmail={supportEmail} lead="Questions about your order?" />
+    </Shell>
   )
 }
 
 // Sample data for `pnpm email:dev` (preview server on localhost:3002)
 OrderPlacedTemplate.PreviewProps = {
   storeName: 'The Obana Company',
-  storefrontUrl: 'https://theobanacompany.co.uk',
-  logoUrl: 'https://theobanacompany.co.uk/logo-cropped.png',
-  supportEmail: 'hello@theobanacompany.co.uk',
+  storefrontUrl: 'https://www.theobanacompany.co.uk',
+  logoUrl: 'https://www.theobanacompany.co.uk/logo-cropped.png',
+  supportEmail: 'Obanacompany@gmail.com',
   instagram: 'theobanacompany',
+  trackUrl: 'https://www.theobanacompany.co.uk/gb/track-order?order=1042',
   order: {
     displayId: 1042,
     createdAt: new Date().toISOString(),
     currencyCode: 'gbp',
     customerFirstName: 'Amara',
     items: [
-      { id: 'item_1', title: 'Bamboo Baby Wipes', variant: 'Pack of 4', quantity: 2, unitPrice: 12.5, lineTotal: 25 },
-      { id: 'item_2', title: 'Newborn Nappies', variant: 'Size 1', quantity: 1, unitPrice: 18, lineTotal: 18 },
+      { id: 'item_1', title: 'Bamboo Baby Wipes', variant: 'Pack of 4', thumbnail: 'https://www.theobanacompany.co.uk/wipes.jpg', quantity: 2, unitPrice: 12.5, lineTotal: 25 },
+      { id: 'item_2', title: 'Newborn Nappies', variant: 'Size 1', thumbnail: 'https://www.theobanacompany.co.uk/nappy.jpg', quantity: 1, unitPrice: 18, lineTotal: 18 },
     ],
     subtotal: 43,
     shippingTotal: 3.99,
     discountTotal: 0,
     taxTotal: 0,
     total: 46.99,
-    shippingMethod: 'Royal Mail Tracked 48',
+    shippingMethod: 'Tracked delivery',
     shippingAddress: {
       name: 'Amara Okafor',
       address1: '12 Queen Street',

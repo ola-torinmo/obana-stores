@@ -28,7 +28,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     data: [order],
   } = await query.graph({
     entity: "order",
-    fields: ["id", "display_id", "email", "status", "canceled_at", "metadata", "shipping_address.first_name"],
+    fields: ["id", "display_id", "email", "status", "canceled_at", "metadata", "shipping_address.first_name", "items.title", "items.product_title", "items.thumbnail", "items.quantity"],
     filters: { id: req.params.id },
   })
   if (!order) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Order not found")
@@ -96,6 +96,11 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
           trackingNumber: now.tracking_number,
           trackingUrl: trackingLink(now),
           trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${order.display_id}`,
+          items: (((order as any).items ?? []) as any[]).map((i) => ({
+            title: i.product_title || i.title,
+            thumbnail: i.thumbnail ?? null,
+            quantity: Number(i.quantity),
+          })),
           emailOptions: {
             subject: `Your Obana order #${order.display_id} is on its way`,
             replyTo: STORE_SUPPORT_EMAIL,
