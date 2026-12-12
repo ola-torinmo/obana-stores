@@ -82,8 +82,17 @@ export const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || process.env.RE
  * STORE_SUPPORT_EMAIL is used as the reply-to, so customers can just hit reply.
  */
 export const STORE_NAME = process.env.STORE_NAME || 'The Obana Company'
-export const STOREFRONT_URL = (process.env.STOREFRONT_URL || 'https://theobanacompany.co.uk').replace(/\/$/, '')
-export const STORE_SUPPORT_EMAIL = process.env.STORE_SUPPORT_EMAIL
+export const STOREFRONT_URL = (process.env.STOREFRONT_URL || 'https://www.theobanacompany.co.uk').replace(/\/$/, '')
+export const STORE_SUPPORT_EMAIL = process.env.STORE_SUPPORT_EMAIL || 'Obanacompany@gmail.com'
+
+/**
+ * Who gets the "New order" email for every order. Several addresses can be
+ * given, separated by commas. Defaults to STORE_SUPPORT_EMAIL.
+ */
+export const STORE_ORDER_ALERT_EMAILS = (process.env.STORE_ORDER_ALERT_EMAIL || STORE_SUPPORT_EMAIL)
+  .split(',')
+  .map((e) => e.trim())
+  .filter(Boolean)
 export const STORE_INSTAGRAM = process.env.STORE_INSTAGRAM || 'theobanacompany'
 
 /**

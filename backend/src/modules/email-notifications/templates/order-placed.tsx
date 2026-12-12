@@ -40,6 +40,7 @@ export interface OrderPlacedTemplateProps {
   logoUrl?: string
   supportEmail?: string
   instagram?: string
+  trackUrl?: string
   preview?: string
   order: {
     displayId: string | number
@@ -122,7 +123,7 @@ const TotalRow = ({ name, value, strong }: { name: string; value: string; strong
 
 export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
   PreviewProps: OrderPlacedTemplateProps
-} = ({ storeName, storefrontUrl, logoUrl, supportEmail, instagram, preview, order }) => {
+} = ({ storeName, storefrontUrl, logoUrl, supportEmail, instagram, trackUrl, preview, order }) => {
   const c = order.currencyCode
   const addr = order.shippingAddress
   const hello = order.customerFirstName ? `Thanks for your order, ${order.customerFirstName}!` : 'Thanks for your order!'
@@ -216,6 +217,21 @@ export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
               <Text style={body}>{addr.postalCode}</Text>
               <Text style={body}>{countryName(addr.countryCode)}</Text>
             </Section>
+
+            {/* Track your order */}
+            {trackUrl ? (
+              <Section style={{ marginTop: '24px', textAlign: 'center' }}>
+                <Link
+                  href={trackUrl}
+                  style={{ display: 'inline-block', backgroundColor: BROWN, color: '#FFFFFF', fontWeight: 600, fontSize: '15px', textDecoration: 'none', borderRadius: '999px', padding: '12px 26px' }}
+                >
+                  Track your order
+                </Link>
+                <Text style={{ ...muted, fontSize: '13px', margin: '10px 0 0' }}>
+                  You'll see when it's packed and posted, with the Royal Mail tracking number.
+                </Text>
+              </Section>
+            ) : null}
 
             {/* Help */}
             <Text style={{ ...muted, margin: '28px 0 0' }}>

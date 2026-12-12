@@ -93,6 +93,7 @@ export default async function orderPlacedHandler({
       logoUrl: `${STOREFRONT_URL}/logo-cropped.png`,
       supportEmail: STORE_SUPPORT_EMAIL,
       instagram: STORE_INSTAGRAM,
+      trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${order.display_id}`,
       preview: `Thanks for your order! Here's your receipt for order #${order.display_id}.`,
       order: {
         displayId: order.display_id as any,

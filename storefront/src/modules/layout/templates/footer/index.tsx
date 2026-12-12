@@ -61,6 +61,7 @@ const Footer = () => {
             <p>
               UK delivery by {STORE_INFO.delivery.standardMethod} ({STORE_INFO.delivery.standardEstimate})
             </p>
+            <LocalizedClientLink href="/track-order" className="hover:text-obana-pink-text">Track your order</LocalizedClientLink>
             <LocalizedClientLink href="/account" className="hover:text-obana-pink-text">Your account &amp; orders</LocalizedClientLink>
           </div>
           <div className="flex flex-col gap-y-2">
