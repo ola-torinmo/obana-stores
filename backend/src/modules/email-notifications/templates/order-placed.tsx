@@ -101,7 +101,7 @@ export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
   const name = order.customerFirstName?.trim()
   const count = order.items.reduce((n, i) => n + i.quantity, 0)
   const w = copy ?? withDefaults('order_receipt')
-  const vars = { name, order: order.displayId }
+  const vars = { name, order: order.displayId, total: money(order.total, c) }
 
   return (
     <Shell

@@ -31,7 +31,7 @@ export const OrderShippedTemplate: React.FC<OrderShippedTemplateProps> & { Previ
   const by = carrier && !/^(other|hand delivered)$/i.test(carrier) ? carrier : null
   const name = firstName?.trim()
   const w = copy ?? withDefaults('order_shipped')
-  const vars = { name, order: displayId, courier: by }
+  const vars = { name, order: displayId, courier: by, tracking: trackingNumber }
 
   return (
     <Shell

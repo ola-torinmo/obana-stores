@@ -21,11 +21,11 @@ export async function renderExample(key: EmailKey, copy: EmailCopy) {
       ...p, ...site, trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${p.order.displayId}`, copy,
       order: { ...p.order, createdAt: new Date().toISOString() },
     }))
-    return { html, subject: fill(copy.subject, { name: p.order.customerFirstName, order: p.order.displayId }) }
+    return { html, subject: fill(copy.subject, { name: p.order.customerFirstName, order: p.order.displayId, total: `£${p.order.total.toFixed(2)}` }) }
   }
   const p = OrderShippedTemplate.PreviewProps
   const html = await render(generateEmailTemplate(EmailTemplates.ORDER_SHIPPED, {
     ...p, ...site, trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${p.displayId}`, copy,
   }))
-  return { html, subject: fill(copy.subject, { name: p.firstName, order: p.displayId, courier: p.carrier }) }
+  return { html, subject: fill(copy.subject, { name: p.firstName, order: p.displayId, courier: p.carrier, tracking: p.trackingNumber }) }
 }

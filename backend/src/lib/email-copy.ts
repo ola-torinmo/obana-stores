@@ -97,14 +97,48 @@ export async function getEmailCopy(container: MedusaContainer | any, key: EmailK
   }
 }
 
-/** Swaps {name}, {order} and {courier} for the real values. A missing name is removed tidily. */
-export function fill(text: string, v: { name?: string | null; order?: string | number; courier?: string | null }) {
-  const name = (v.name ?? "").trim()
-  let t = text
-  if (!name) t = t.replace(/,\s*\{name\}/g, "").replace(/\s*\{name\}/g, "")
-  return t
-    .replace(/\{name\}/g, name)
-    .replace(/\{order\}/g, String(v.order ?? ""))
-    .replace(/\{courier\}/g, v.courier || "the courier")
-    .replace(/\s+([.,!?])/g, "$1")
+// The personal details staff can put in an email, with the words people are likely to type for them.
+export type TagName = "name" | "order" | "courier" | "tracking" | "total"
+export const TAGS: Record<TagName, { label: string; example: string; about: string; aliases: string[] }> = {
+  name: { label: "Customer's first name", example: "Amara", about: "Left out tidily if we don't have a name.", aliases: ["firstname", "customername", "customer", "customerfirstname"] },
+  order: { label: "Order number", example: "1042", about: "The number on their receipt.", aliases: ["ordernumber", "orderno", "orderid", "number"] },
+  courier: { label: "Courier", example: "Royal Mail", about: "Who's delivering it, from the Packing page. Says \"the courier\" if none was chosen.", aliases: ["carrier", "deliverycompany", "postage"] },
+  tracking: { label: "Tracking number", example: "TT123456785GB", about: "From the Packing page. Blank if there isn't one, so use it where the sentence still makes sense.", aliases: ["trackingnumber", "tracknumber", "trackingno", "trackingcode", "track", "trackingid"] },
+  total: { label: "Order total", example: "£46.99", about: "What they paid, including delivery.", aliases: ["ordertotal", "amount", "price", "totalpaid"] },
+}
+export const EMAIL_TAGS: Record<EmailKey, TagName[]> = {
+  order_receipt: ["name", "order", "total"],
+  order_shipped: ["name", "order", "courier", "tracking"],
+}
+
+const squash = (t: string) => t.toLowerCase().replace(/[^a-z]/g, "")
+const ALIAS = new Map<string, TagName>()
+for (const [tag, d] of Object.entries(TAGS) as [TagName, (typeof TAGS)[TagName]][]) {
+  ALIAS.set(tag, tag)
+  d.aliases.forEach((a) => ALIAS.set(a, tag))
+}
+
+/** Every {...} in the text that this email can't fill in, e.g. "{track number}" on the receipt. */
+export function unknownTags(key: EmailKey, text: string): string[] {
+  const allowed = EMAIL_TAGS[key]
+  return [...text.matchAll(/\{([^{}]{0,40})\}/g)]
+    .filter((m) => {
+      const tag = ALIAS.get(squash(m[1]))
+      return !tag || !allowed.includes(tag)
+    })
+    .map((m) => m[0])
+}
+
+/** Swaps the tags for the real values, accepting the common spellings in TAGS. Empty values are removed tidily. */
+export function fill(text: string, v: Partial<Record<TagName, string | number | null | undefined>>) {
+  let t = text.replace(/\{([^{}]{0,40})\}/g, (whole, inner) => {
+    const tag = ALIAS.get(squash(inner))
+    return tag ? `{${tag}}` : whole
+  })
+  const value = (tag: TagName) => (tag === "courier" ? String(v.courier || "the courier") : String(v[tag] ?? "").trim())
+  for (const tag of Object.keys(TAGS) as TagName[]) {
+    if (!value(tag)) t = t.replace(new RegExp(`,\\s*\\{${tag}\\}`, "g"), "").replace(new RegExp(`\\s*\\{${tag}\\}`, "g"), "")
+    t = t.replace(new RegExp(`\\{${tag}\\}`, "g"), value(tag))
+  }
+  return t.replace(/\s+([.,!?:])/g, "$1").replace(/\s{2,}/g, " ").trim()
 }

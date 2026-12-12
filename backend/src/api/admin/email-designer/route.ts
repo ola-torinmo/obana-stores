@@ -1,5 +1,5 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
-import { EMAILS, EmailKey, LIMITS, loadAllCopy, withDefaults } from "../../../lib/email-copy"
+import { EMAIL_TAGS, EMAILS, EmailKey, LIMITS, loadAllCopy, TAGS, withDefaults } from "../../../lib/email-copy"
 import { LOCAL_SMTP } from "../../../lib/local-smtp"
 import { RESEND_API_KEY, RESEND_FROM_EMAIL } from "../../../lib/constants"
 
@@ -13,6 +13,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     defaults: EMAILS[key].defaults,
     copy: withDefaults(key, saved[key]),
     edited: !!saved[key] && Object.keys(saved[key] ?? {}).length > 0,
+    tags: EMAIL_TAGS[key].map((tag) => ({ tag: `{${tag}}`, label: TAGS[tag].label, example: TAGS[tag].example, about: TAGS[tag].about })),
   }))
   const user = (req as any).auth_context?.actor_id
   res.json({

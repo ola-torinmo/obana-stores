@@ -107,7 +107,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
             quantity: Number(i.quantity),
           })),
           emailOptions: {
-            subject: fill(copy.subject, { name: firstName, order: order.display_id, courier }),
+            subject: fill(copy.subject, { name: firstName, order: order.display_id, courier, tracking: now.tracking_number }),
             replyTo: STORE_SUPPORT_EMAIL,
           },
         },

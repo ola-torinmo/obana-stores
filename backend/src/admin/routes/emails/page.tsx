@@ -9,20 +9,9 @@ import { api } from "../../lib/journal-api"
 
 type Copy = { subject: string; headline: string; message: string; button: string; show_note: boolean; note: string; help: string }
 type TextKey = Exclude<keyof Copy, "show_note">
-type Email = { key: string; title: string; when: string; defaults: Copy; copy: Copy; edited: boolean }
+type Tag = { tag: string; label: string; example: string; about: string }
+type Email = { key: string; title: string; when: string; defaults: Copy; copy: Copy; edited: boolean; tags: Tag[] }
 type Info = { emails: Email[]; limits: Record<TextKey, number>; sending: "live" | "local" | "off" }
-
-const TOKENS: Record<string, { token: string; label: string }[]> = {
-  order_receipt: [
-    { token: "{name}", label: "Customer's first name" },
-    { token: "{order}", label: "Order number" },
-  ],
-  order_shipped: [
-    { token: "{name}", label: "Customer's first name" },
-    { token: "{order}", label: "Order number" },
-    { token: "{courier}", label: "Courier" },
-  ],
-}
 
 const FIELDS: { key: TextKey; label: string; hint: string; long?: boolean }[] = [
   { key: "subject", label: "Subject line", hint: "What people see in their inbox before they open it." },
@@ -35,10 +24,10 @@ const FIELDS: { key: TextKey; label: string; hint: string; long?: boolean }[] = 
 const same = (a: Copy, b: Copy) => JSON.stringify(a) === JSON.stringify(b)
 
 function Field({
-  label, hint, value, limit, long, tokens, onChange,
+  label, hint, value, limit, long, tokens, unknown = [], onChange,
 }: {
   label: string; hint: string; value: string; limit: number; long?: boolean
-  tokens: { token: string; label: string }[]; onChange: (v: string) => void
+  tokens: Tag[]; unknown?: string[]; onChange: (v: string) => void
 }) {
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
   const insert = (token: string) => {
@@ -61,13 +50,19 @@ function Field({
         </Text>
       </div>
       <Text size="small" className="text-ui-fg-subtle">{hint}</Text>
-      <Box ref={ref} value={value} maxLength={limit} rows={long ? 3 : undefined} onChange={(e: any) => onChange(e.target.value)} />
+      <Box ref={ref} value={value} maxLength={limit} rows={long ? 3 : undefined} aria-invalid={unknown.length > 0} onChange={(e: any) => onChange(e.target.value)} />
+      {unknown.length > 0 && (
+        <Text size="small" className="text-ui-fg-error" role="alert">
+          {unknown.join(", ")} isn't a detail we can fill in for this email, so customers would see it exactly as typed. Use a button below instead.
+        </Text>
+      )}
       <div className="flex flex-wrap gap-1.5">
         {tokens.map((t) => (
           <button
-            key={t.token}
+            key={t.tag}
             type="button"
-            onClick={() => insert(t.token)}
+            title={`Adds ${t.tag}, shown as "${t.example}"`}
+            onClick={() => insert(t.tag)}
             className="rounded-full border border-ui-border-base px-2.5 py-0.5 text-xs text-ui-fg-subtle hover:bg-ui-bg-base-hover"
           >
             + {t.label}
@@ -83,7 +78,7 @@ const EmailsPage = () => {
   const [error, setError] = useState<string | null>(null)
   const [key, setKey] = useState("order_receipt")
   const [draft, setDraft] = useState<Copy | null>(null)
-  const [preview, setPreview] = useState<{ html: string; subject: string } | null>(null)
+  const [preview, setPreview] = useState<{ html: string; subject: string; unknown?: Record<string, string[]> } | null>(null)
   const [device, setDevice] = useState<"phone" | "computer">("phone")
   const [saving, setSaving] = useState(false)
   const [testTo, setTestTo] = useState("")
@@ -118,7 +113,7 @@ const EmailsPage = () => {
   useEffect(() => {
     if (!draft) return
     const t = setTimeout(() => {
-      api<{ html: string; subject: string }>(`/email-designer/${key}/preview`, { method: "POST", body: JSON.stringify({ copy: draft }) })
+      api<{ html: string; subject: string; unknown: Record<string, string[]> }>(`/email-designer/${key}/preview`, { method: "POST", body: JSON.stringify({ copy: draft }) })
         .then(setPreview)
         .catch(() => {})
     }, 350)
@@ -169,7 +164,9 @@ const EmailsPage = () => {
     }
   }
 
-  const tokens = useMemo(() => TOKENS[key] ?? [], [key])
+  const tokens = useMemo(() => email?.tags ?? [], [email])
+  const unknown = preview?.unknown ?? {}
+  const hasUnknown = Object.keys(unknown).length > 0
 
   if (error) return <Container><Text className="text-ui-fg-error">{error}</Text></Container>
   if (!info || !email || !draft) return <Container><Text className="text-ui-fg-subtle">Loading emails…</Text></Container>
@@ -212,12 +209,37 @@ const EmailsPage = () => {
           <div>
             <Heading level="h2">Wording</Heading>
             <Text size="small" className="text-ui-fg-subtle">
-              Tap a grey button under a box to add details that change for each customer, like their name. Leave a box empty to use the original wording.
+              Leave a box empty to use the original wording.
             </Text>
           </div>
 
+          <div className="rounded-lg border border-ui-border-base p-4">
+            <Text size="small" weight="plus">Personal details you can add</Text>
+            <Text size="small" className="text-ui-fg-subtle mb-3">
+              These change for each customer. Tap a grey button under any box to add one, or type it with the curly brackets.
+            </Text>
+            <table className="w-full text-left">
+              <thead>
+                <tr className="text-ui-fg-muted">
+                  <th className="pb-1 pr-3 text-xs font-normal">Type this</th>
+                  <th className="pb-1 pr-3 text-xs font-normal">Customer sees</th>
+                  <th className="pb-1 text-xs font-normal">Good to know</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tokens.map((t) => (
+                  <tr key={t.tag} className="border-t border-ui-border-base align-top">
+                    <td className="py-2 pr-3"><code className="rounded bg-ui-bg-subtle px-1.5 py-0.5 text-xs">{t.tag}</code></td>
+                    <td className="py-2 pr-3 text-sm">{t.example}</td>
+                    <td className="py-2 text-xs text-ui-fg-subtle">{t.about}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
           {FIELDS.slice(0, 4).map((f) => (
-            <Field key={f.key} {...f} value={draft[f.key]} limit={info.limits[f.key]} tokens={tokens} onChange={(v) => set(f.key, v)} />
+            <Field key={f.key} {...f} value={draft[f.key]} limit={info.limits[f.key]} tokens={tokens} unknown={unknown[f.key]} onChange={(v) => set(f.key, v)} />
           ))}
 
           <div className="flex flex-col gap-y-3 rounded-lg bg-ui-bg-subtle p-4">
@@ -229,11 +251,11 @@ const EmailsPage = () => {
               <Switch id="show-note" checked={draft.show_note} onCheckedChange={(v) => set("show_note", v)} />
             </div>
             {draft.show_note && (
-              <Field label="Jummie's words" hint="Written as Jummie. Her name is added underneath." value={draft.note} limit={info.limits.note} long tokens={tokens} onChange={(v) => set("note", v)} />
+              <Field label="Jummie's words" hint="Written as Jummie. Her name is added underneath." value={draft.note} limit={info.limits.note} long tokens={tokens} unknown={unknown.note} onChange={(v) => set("note", v)} />
             )}
           </div>
 
-          <Field {...FIELDS[4]} value={draft.help} limit={info.limits.help} tokens={tokens} onChange={(v) => set("help", v)} />
+          <Field {...FIELDS[4]} value={draft.help} limit={info.limits.help} tokens={tokens} unknown={unknown.help} onChange={(v) => set("help", v)} />
 
           <div className="flex flex-col gap-y-2 border-t border-ui-border-base pt-5">
             <Label weight="plus" htmlFor="test-to">Send yourself a test</Label>
@@ -301,10 +323,12 @@ const EmailsPage = () => {
       {dirty && (
         <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center p-3">
           <div className="flex w-full max-w-xl items-center justify-between gap-x-3 rounded-xl bg-ui-bg-base p-3 shadow-elevation-flyout">
-            <Text size="small" weight="plus">You have unsaved changes</Text>
+            <Text size="small" weight="plus" className={hasUnknown ? "text-ui-fg-error" : ""}>
+              {hasUnknown ? "Fix the details marked in red to save" : "You have unsaved changes"}
+            </Text>
             <div className="flex gap-x-2">
               <Button variant="secondary" size="small" onClick={() => setDraft({ ...email.copy })}>Undo changes</Button>
-              <Button size="small" onClick={save} isLoading={saving}>Save</Button>
+              <Button size="small" onClick={save} isLoading={saving} disabled={hasUnknown}>Save</Button>
             </div>
           </div>
         </div>

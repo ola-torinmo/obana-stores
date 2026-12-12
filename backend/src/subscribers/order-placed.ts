@@ -135,7 +135,11 @@ export default async function orderPlacedHandler({
         ...data,
         copy,
         emailOptions: {
-          subject: fill(copy.subject, { name: data.order.customerFirstName, order: order.display_id }),
+          subject: fill(copy.subject, {
+            name: data.order.customerFirstName,
+            order: order.display_id,
+            total: new Intl.NumberFormat('en-GB', { style: 'currency', currency: data.order.currencyCode.toUpperCase() }).format(data.order.total),
+          }),
           ...(STORE_SUPPORT_EMAIL ? { replyTo: STORE_SUPPORT_EMAIL } : {}),
         },
       },
