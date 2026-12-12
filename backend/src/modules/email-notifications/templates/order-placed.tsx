@@ -1,6 +1,7 @@
 import { Column, Hr, Img, Row, Section, Text } from '@react-email/components'
 import * as React from 'react'
 import { Button, C, FounderNote, heading, Help, Hero, Progress, SANS, Shell, small, text } from './obana-email'
+import { EmailCopy, fill, withDefaults } from '../../../lib/email-copy'
 
 export const ORDER_PLACED = 'order-placed'
 
@@ -22,6 +23,7 @@ export interface OrderPlacedTemplateProps {
   instagram?: string
   trackUrl?: string
   preview?: string
+  copy?: EmailCopy
   order: {
     displayId: string | number
     createdAt: string
@@ -93,27 +95,29 @@ const Line = ({ name, value, strong }: { name: string; value: string; strong?: b
 
 export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
   PreviewProps: OrderPlacedTemplateProps
-} = ({ storeName, storefrontUrl, logoUrl, supportEmail, instagram, trackUrl, preview, order }) => {
+} = ({ storeName, storefrontUrl, logoUrl, supportEmail, instagram, trackUrl, preview, order, copy }) => {
   const c = order.currencyCode
   const addr = order.shippingAddress
   const name = order.customerFirstName?.trim()
   const count = order.items.reduce((n, i) => n + i.quantity, 0)
+  const w = copy ?? withDefaults('order_receipt')
+  const vars = { name, order: order.displayId }
 
   return (
     <Shell
-      preview={preview ?? `Thank you${name ? `, ${name}` : ''}! Your order #${order.displayId} is in and we're getting it ready.`}
+      preview={preview ?? fill(w.message, vars)}
       storeName={storeName}
       storefrontUrl={storefrontUrl}
       logoUrl={logoUrl}
       instagram={instagram}
       reason={`You're getting this email because you placed an order with ${storeName}.`}
     >
-      <Hero eyebrow={`Order #${order.displayId} · ${longDate(order.createdAt)}`} title={name ? `Thank you, ${name}.` : 'Thank you for your order.'}>
-        Your order is in and we're getting it ready. We'll email you again as soon as it's on its way.
+      <Hero eyebrow={`Order #${order.displayId} · ${longDate(order.createdAt)}`} title={fill(w.headline, vars) || 'Thank you for your order.'}>
+        {fill(w.message, vars)}
       </Hero>
 
       <Progress done={1} />
-      {trackUrl ? <Button href={trackUrl}>Track your order</Button> : null}
+      {trackUrl ? <Button href={trackUrl}>{w.button}</Button> : null}
 
       {/* What's in it */}
       <Section style={{ padding: '30px 32px 0' }}>
@@ -165,11 +169,9 @@ export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
         </Text>
       </Section>
 
-      <FounderNote photoUrl={`${storefrontUrl}/email/jummie.jpg`}>
-        Thank you for choosing Obana. Every order means so much to us, and I hope what's inside brings a little comfort and joy.
-      </FounderNote>
+      {w.show_note ? <FounderNote photoUrl={`${storefrontUrl}/email/jummie.jpg`}>{fill(w.note, vars)}</FounderNote> : null}
 
-      <Help supportEmail={supportEmail} lead="Questions about your order?" />
+      <Help supportEmail={supportEmail} lead={fill(w.help, vars)} />
     </Shell>
   )
 }

@@ -6,6 +6,7 @@ import type { SubscriberArgs, SubscriberConfig } from '@medusajs/framework'
 import type { INotificationModuleService } from '@medusajs/framework/types'
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils'
 import { EmailTemplates } from '../modules/email-notifications/templates'
+import { fill, getEmailCopy } from '../lib/email-copy'
 import type { OrderPlacedTemplateProps } from '../modules/email-notifications/templates/order-placed'
 import {
   RESEND_API_KEY,
@@ -120,7 +121,9 @@ export default async function orderPlacedHandler({
       },
     }
 
-    // 3. Send it. The idempotency key stops a duplicate receipt if the event is retried.
+    // 3. Send it with the wording from the admin Emails page.
+    // The idempotency key stops a duplicate receipt if the event is retried.
+    const copy = await getEmailCopy(container, 'order_receipt')
     await notificationService.createNotifications({
       to: order.email,
       channel: 'email',
@@ -130,8 +133,9 @@ export default async function orderPlacedHandler({
       resource_type: 'order',
       data: {
         ...data,
+        copy,
         emailOptions: {
-          subject: `Your receipt for order #${order.display_id}`,
+          subject: fill(copy.subject, { name: data.order.customerFirstName, order: order.display_id }),
           ...(STORE_SUPPORT_EMAIL ? { replyTo: STORE_SUPPORT_EMAIL } : {}),
         },
       },

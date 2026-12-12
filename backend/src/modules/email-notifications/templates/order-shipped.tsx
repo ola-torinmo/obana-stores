@@ -1,6 +1,7 @@
 import { Column, Img, Link, Row, Section, Text } from '@react-email/components'
 import * as React from 'react'
 import { Button, C, FounderNote, heading, Help, Hero, Progress, Shell, small, text } from './obana-email'
+import { EmailCopy, fill, withDefaults } from '../../../lib/email-copy'
 
 export const ORDER_SHIPPED = 'order-shipped'
 
@@ -17,17 +18,20 @@ export interface OrderShippedTemplateProps {
   trackingUrl?: string | null
   trackUrl: string
   items?: { title: string; thumbnail?: string | null; quantity: number }[]
+  copy?: EmailCopy
 }
 
 export const isOrderShippedTemplateData = (data: any): data is OrderShippedTemplateProps =>
   data != null && (typeof data.displayId === 'number' || typeof data.displayId === 'string') && typeof data.trackUrl === 'string'
 
 export const OrderShippedTemplate: React.FC<OrderShippedTemplateProps> & { PreviewProps: OrderShippedTemplateProps } = ({
-  storeName, storefrontUrl, logoUrl, supportEmail, instagram, firstName, displayId, carrier, trackingNumber, trackingUrl, trackUrl, items = [],
+  storeName, storefrontUrl, logoUrl, supportEmail, instagram, firstName, displayId, carrier, trackingNumber, trackingUrl, trackUrl, items = [], copy,
 }) => {
   const byHand = !!carrier && /^hand delivered$/i.test(carrier)
   const by = carrier && !/^(other|hand delivered)$/i.test(carrier) ? carrier : null
   const name = firstName?.trim()
+  const w = copy ?? withDefaults('order_shipped')
+  const vars = { name, order: displayId, courier: by }
 
   return (
     <Shell
@@ -38,10 +42,10 @@ export const OrderShippedTemplate: React.FC<OrderShippedTemplateProps> & { Previ
       instagram={instagram}
       reason={`You're getting this email because you placed an order with ${storeName}.`}
     >
-      <Hero eyebrow={`Order #${displayId}`} title={name ? `It's on its way, ${name}.` : 'Your order is on its way.'}>
-        {byHand
+      <Hero eyebrow={`Order #${displayId}`} title={fill(w.headline, vars) || 'Your order is on its way.'}>
+        {byHand && w.message.includes('{courier}')
           ? "We've packed your order and it's on its way to you by hand."
-          : `We've packed your order and handed it to ${by ?? 'the courier'}. Tracked deliveries usually arrive in 2 to 3 working days.`}
+          : fill(w.message, vars)}
       </Hero>
 
       <Progress done={3} />
@@ -64,7 +68,7 @@ export const OrderShippedTemplate: React.FC<OrderShippedTemplateProps> & { Previ
         </Section>
       ) : null}
 
-      <Button href={trackUrl}>See your order</Button>
+      <Button href={trackUrl}>{w.button}</Button>
 
       {items.length ? (
         <Section style={{ padding: '28px 32px 10px' }}>
@@ -90,11 +94,9 @@ export const OrderShippedTemplate: React.FC<OrderShippedTemplateProps> & { Previ
       ) : null}
 
       <Section style={{ height: '18px' }} />
-      <FounderNote photoUrl={`${storefrontUrl}/email/jummie.jpg`}>
-        Your parcel is on its way. I hope it arrives safely and brings a smile. Thank you again for shopping with us.
-      </FounderNote>
+      {w.show_note ? <FounderNote photoUrl={`${storefrontUrl}/email/jummie.jpg`}>{fill(w.note, vars)}</FounderNote> : null}
 
-      <Help supportEmail={supportEmail} lead="Not arrived after 5 working days, or something not right? We'll sort it out." />
+      <Help supportEmail={supportEmail} lead={fill(w.help, vars)} />
     </Shell>
   )
 }

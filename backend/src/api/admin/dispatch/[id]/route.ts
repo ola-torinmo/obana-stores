@@ -2,6 +2,7 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import type { INotificationModuleService, IOrderModuleService } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { CARRIERS, Dispatch, readDispatch, trackingLink } from "../../../../lib/dispatch"
+import { fill, getEmailCopy } from "../../../../lib/email-copy"
 import { EmailTemplates } from "../../../../modules/email-notifications/templates"
 import {
   RESEND_API_KEY,
@@ -77,6 +78,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (sendPostedEmail) {
     try {
       const notifications: INotificationModuleService = req.scope.resolve(Modules.NOTIFICATION)
+      const copy = await getEmailCopy(req.scope, "order_shipped")
+      const firstName = (order as any).shipping_address?.first_name ?? ""
+      const courier = now.carrier && !/^(other|hand delivered)$/i.test(now.carrier) ? now.carrier : null
       await notifications.createNotifications({
         to: order.email as string,
         channel: "email",
@@ -90,7 +94,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
           logoUrl: `${STOREFRONT_URL}/logo-cropped.png`,
           supportEmail: STORE_SUPPORT_EMAIL,
           instagram: STORE_INSTAGRAM,
-          firstName: (order as any).shipping_address?.first_name ?? "",
+          firstName,
+          copy,
           displayId: order.display_id,
           carrier: now.carrier,
           trackingNumber: now.tracking_number,
@@ -102,7 +107,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
             quantity: Number(i.quantity),
           })),
           emailOptions: {
-            subject: `Your Obana order #${order.display_id} is on its way`,
+            subject: fill(copy.subject, { name: firstName, order: order.display_id, courier }),
             replyTo: STORE_SUPPORT_EMAIL,
           },
         },
