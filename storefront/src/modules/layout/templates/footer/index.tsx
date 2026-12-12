@@ -59,13 +59,14 @@ const Footer = () => {
           <div className="flex flex-col gap-y-2">
             <h2 className="font-heading font-bold text-[#101010] text-base mb-1">Help</h2>
             <p>
-              UK delivery by {STORE_INFO.delivery.standardMethod} ({STORE_INFO.delivery.standardEstimate})
+              Tracked UK delivery ({STORE_INFO.delivery.standardEstimate})
             </p>
             <LocalizedClientLink href="/track-order" className="hover:text-obana-pink-text">Track your order</LocalizedClientLink>
             <LocalizedClientLink href="/account" className="hover:text-obana-pink-text">Your account &amp; orders</LocalizedClientLink>
           </div>
           <div className="flex flex-col gap-y-2">
             <h2 className="font-heading font-bold text-[#101010] text-base mb-1">Contact us</h2>
+            <LocalizedClientLink href="/contact" className="hover:text-obana-pink-text">Send us a message</LocalizedClientLink>
             <a href={STORE_INFO.contact.whatsappUrl} target="_blank" rel="noreferrer" className="hover:text-obana-pink-text">
               WhatsApp {STORE_INFO.contact.whatsappDisplay}
             </a>

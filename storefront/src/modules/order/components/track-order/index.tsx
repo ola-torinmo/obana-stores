@@ -101,7 +101,7 @@ function OrderProgress({ order }: { order: TrackedOrder }) {
       label: "Posted",
       at: order.shipped_at,
       done: posted,
-      note: `Sent by ${STORE_INFO.delivery.standardMethod}, usually ${STORE_INFO.delivery.standardEstimate}.`,
+      note: `On its way${order.carrier && !/^(other|hand delivered)$/i.test(order.carrier) ? ` with ${order.carrier}` : ""}. Tracked deliveries usually arrive in ${STORE_INFO.delivery.standardEstimate}.`,
     },
     { label: "Delivered", at: order.delivered_at, done: !!order.delivered_at, note: null },
   ]
@@ -153,17 +153,18 @@ function OrderProgress({ order }: { order: TrackedOrder }) {
                 {i === current && s.note && <p className="text-sm text-[#636363]">{s.note}</p>}
                 {s.label === "Posted" && order.tracking.length > 0 && (
                   <div className="mt-2 flex flex-col gap-1">
-                    {order.tracking.map((t) => (
-                      <a
-                        key={t.number}
-                        href={t.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-sm font-semibold text-obana-pink-text underline"
-                      >
-                        Track with Royal Mail: {t.number}
-                      </a>
-                    ))}
+                    {order.tracking.map((t) => {
+                      const text = `${t.carrier && !/^other$/i.test(t.carrier) ? `Track with ${t.carrier}` : "Track your parcel"}${t.number ? `: ${t.number}` : ""}`
+                      return t.url ? (
+                        <a key={t.number || t.url} href={t.url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-obana-pink-text underline">
+                          {text}
+                        </a>
+                      ) : (
+                        <p key={t.number} className="text-sm font-semibold text-[#101010]">
+                          {t.carrier ? `${t.carrier} tracking number` : "Tracking number"}: {t.number}
+                        </p>
+                      )
+                    })}
                   </div>
                 )}
               </div>

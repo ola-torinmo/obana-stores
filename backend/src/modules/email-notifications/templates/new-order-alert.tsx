@@ -87,8 +87,8 @@ export const NewOrderAlertTemplate: React.FC<NewOrderAlertProps> & { PreviewProp
 
       <Hr style={{ margin: '20px 0' }} />
       <Text style={{ fontSize: '14px', color: '#636363', margin: 0 }}>
-        Reply to this email to write to the customer. When you post it, add the Royal Mail tracking number to the
-        order so the customer can see it on the website.
+        Reply to this email to write to the customer. When it's packed and posted, tap Packed and Posted on the
+        Packing page in the admin, so the customer can follow it on the website.
       </Text>
     </Section>
   </Base>

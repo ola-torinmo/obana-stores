@@ -228,7 +228,7 @@ export const OrderPlacedTemplate: React.FC<OrderPlacedTemplateProps> & {
                   Track your order
                 </Link>
                 <Text style={{ ...muted, fontSize: '13px', margin: '10px 0 0' }}>
-                  You'll see when it's packed and posted, with the Royal Mail tracking number.
+                  You'll see when it's packed and posted, with the tracking number.
                 </Text>
               </Section>
             ) : null}

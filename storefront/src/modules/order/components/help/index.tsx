@@ -15,6 +15,11 @@ const Help = () => {
             </LocalizedClientLink>
           </li>
           <li>
+            <LocalizedClientLink href="/contact" className="underline">
+              Contact us
+            </LocalizedClientLink>
+          </li>
+          <li>
             <a href={STORE_INFO.contact.whatsappUrl} target="_blank" rel="noreferrer" className="underline">
               Message us on WhatsApp {STORE_INFO.contact.whatsappDisplay}
             </a>

@@ -1,5 +1,6 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
+import { readDispatch, trackingLink } from "../../../lib/dispatch"
 
 // Simple per-process rate limit: 10 look-ups per IP per 10 minutes, so order
 // numbers can't be tried one after another to guess someone's email.
@@ -51,6 +52,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       "canceled_at",
       "currency_code",
       "total",
+      "metadata",
       "items.title",
       "items.product_title",
       "items.variant_title",
@@ -81,7 +83,16 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     .map((l: any) => ({
       number: l.tracking_number,
       url: /^https:\/\//.test(l.tracking_url ?? "") ? l.tracking_url : royalMailUrl(l.tracking_number),
+      carrier: null as string | null,
     }))
+
+  // Packed / posted as marked on the Packing page in the admin
+  const d = readDispatch(order.metadata)
+  if (d.tracking_number || d.tracking_url) {
+    tracking.unshift({ number: d.tracking_number ?? "", url: trackingLink(d) as any, carrier: d.carrier ?? null })
+  }
+  const packedFromFulfilment = all("packed_at") || all("shipped_at") ? first("packed_at") ?? first("shipped_at") : null
+  const shippedFromFulfilment = all("shipped_at") ? first("shipped_at") : null
 
   res.json({
     order: {
@@ -97,8 +108,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
         quantity: Number(i.quantity),
         thumbnail: i.thumbnail ?? null,
       })),
-      packed_at: all("packed_at") || all("shipped_at") ? first("packed_at") ?? first("shipped_at") : null,
-      shipped_at: all("shipped_at") ? first("shipped_at") : null,
+      packed_at: d.packed_at ?? d.posted_at ?? packedFromFulfilment,
+      shipped_at: d.posted_at ?? shippedFromFulfilment,
+      carrier: d.posted_at ? d.carrier ?? null : null,
       delivered_at: all("delivered_at") ? first("delivered_at") : null,
       tracking,
     },

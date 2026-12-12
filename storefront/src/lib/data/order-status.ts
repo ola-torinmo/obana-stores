@@ -13,7 +13,8 @@ export type TrackedOrder = {
   packed_at: string | null
   shipped_at: string | null
   delivered_at: string | null
-  tracking: { number: string; url: string }[]
+  carrier?: string | null
+  tracking: { number: string; url: string | null; carrier?: string | null }[]
 }
 
 export type TrackState = { order?: TrackedOrder; error?: string } | null

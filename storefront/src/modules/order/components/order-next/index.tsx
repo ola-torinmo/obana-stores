@@ -30,7 +30,7 @@ const OrderNext = ({ order }: { order: HttpTypes.StoreOrder }) => {
       <ol className="list-decimal pl-5 flex flex-col gap-1 text-base text-[#101010]">
         <li>We pack your order with care.</li>
         <li>
-          We post it by {STORE_INFO.delivery.standardMethod} ({STORE_INFO.delivery.standardEstimate}) and add the
+          We send it by {STORE_INFO.delivery.standardMethod} ({STORE_INFO.delivery.standardEstimate}) and add the
           tracking number to your order.
         </li>
         <li>You can check on it any time with your order number and email.</li>
