@@ -131,14 +131,13 @@ export function unknownTags(key: EmailKey, text: string): string[] {
 
 /** Swaps the tags for the real values, accepting the common spellings in TAGS. Empty values are removed tidily. */
 export function fill(text: string, v: Partial<Record<TagName, string | number | null | undefined>>) {
-  let t = text.replace(/\{([^{}]{0,40})\}/g, (whole, inner) => {
-    const tag = ALIAS.get(squash(inner))
-    return tag ? `{${tag}}` : whole
-  })
   const value = (tag: TagName) => (tag === "courier" ? String(v.courier || "the courier") : String(v[tag] ?? "").trim())
-  for (const tag of Object.keys(TAGS) as TagName[]) {
-    if (!value(tag)) t = t.replace(new RegExp(`,\\s*\\{${tag}\\}`, "g"), "").replace(new RegExp(`\\s*\\{${tag}\\}`, "g"), "")
-    t = t.replace(new RegExp(`\\{${tag}\\}`, "g"), value(tag))
-  }
+  // One pass with a function replacer: a customer's name can't be read as another tag or as "$&"-style patterns.
+  const t = text.replace(/(,\s*|\s*)?\{([^{}]{0,40})\}/g, (whole: string, before: string | undefined, inner: string) => {
+    const tag = ALIAS.get(squash(inner))
+    if (!tag) return whole
+    const val = value(tag)
+    return val ? `${before ?? ""}${val}` : ""
+  })
   return t.replace(/\s+([.,!?:])/g, "$1").replace(/\s{2,}/g, " ").trim()
 }

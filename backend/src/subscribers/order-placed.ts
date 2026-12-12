@@ -7,6 +7,14 @@ import type { INotificationModuleService } from '@medusajs/framework/types'
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils'
 import { EmailTemplates } from '../modules/email-notifications/templates'
 import { fill, getEmailCopy } from '../lib/email-copy'
+
+const safeMoney = (amount: number, currency?: string) => {
+  try {
+    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: String(currency || 'gbp').toUpperCase() }).format(Number(amount) || 0)
+  } catch {
+    return `${(Number(amount) || 0).toFixed(2)}`
+  }
+}
 import type { OrderPlacedTemplateProps } from '../modules/email-notifications/templates/order-placed'
 import {
   RESEND_API_KEY,
@@ -95,7 +103,6 @@ export default async function orderPlacedHandler({
       supportEmail: STORE_SUPPORT_EMAIL,
       instagram: STORE_INSTAGRAM,
       trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${order.display_id}`,
-      preview: `Thanks for your order! Here's your receipt for order #${order.display_id}.`,
       order: {
         displayId: order.display_id as any,
         createdAt: new Date(order.created_at as any).toISOString(),
@@ -138,7 +145,7 @@ export default async function orderPlacedHandler({
           subject: fill(copy.subject, {
             name: data.order.customerFirstName,
             order: order.display_id,
-            total: new Intl.NumberFormat('en-GB', { style: 'currency', currency: data.order.currencyCode.toUpperCase() }).format(data.order.total),
+            total: safeMoney(data.order.total, data.order.currencyCode),
           }),
           ...(STORE_SUPPORT_EMAIL ? { replyTo: STORE_SUPPORT_EMAIL } : {}),
         },

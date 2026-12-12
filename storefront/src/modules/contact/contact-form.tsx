@@ -19,6 +19,11 @@ export default function ContactForm() {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContactMessage, null)
   const [startedAt, setStartedAt] = useState("")
   const [topic, setTopic] = useState(TOPICS[0])
+  // Controlled, so an error never wipes what the customer typed
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [orderNumber, setOrderNumber] = useState("")
+  const [message, setMessage] = useState("")
   const status = useRef<HTMLDivElement>(null)
 
   // Set once the page is in the browser: real people take a few seconds to write.
@@ -52,11 +57,11 @@ export default function ContactForm() {
       <div className="grid grid-cols-1 small:grid-cols-2 gap-5">
         <label className="flex flex-col gap-2">
           <span className={label}>Your name</span>
-          <input name="name" required autoComplete="name" maxLength={100} className={field} />
+          <input name="name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" maxLength={100} className={field} />
         </label>
         <label className="flex flex-col gap-2">
           <span className={label}>Your email</span>
-          <input name="email" type="email" required autoComplete="email" maxLength={200} className={field} />
+          <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" maxLength={200} className={field} />
         </label>
       </div>
 
@@ -73,13 +78,13 @@ export default function ContactForm() {
           <span className={label}>
             Order number <span className="font-normal text-[#636363]">(if you have one)</span>
           </span>
-          <input name="order_number" inputMode="numeric" maxLength={20} placeholder="e.g. 1042" className={field} />
+          <input name="order_number" value={orderNumber} onChange={(e) => setOrderNumber(e.target.value)} inputMode="numeric" maxLength={20} placeholder="e.g. 1042" className={field} />
         </label>
       </div>
 
       <label className="flex flex-col gap-2">
         <span className={label}>Your message</span>
-        <textarea name="message" required minLength={5} maxLength={4000} rows={6} className={field} />
+        <textarea name="message" value={message} onChange={(e) => setMessage(e.target.value)} required minLength={5} maxLength={4000} rows={6} className={field} />
       </label>
 
       <div ref={status} tabIndex={-1} role="alert" className="outline-none">

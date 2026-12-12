@@ -47,8 +47,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   } else if (b.action === "posted") {
     const carrier = String(b.carrier ?? "")
     if (!(carrier in CARRIERS)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Choose who is delivering it.")
-    const number = String(b.tracking_number ?? "").replace(/\s+/g, "").slice(0, 60)
-    const link = String(b.tracking_url ?? "").trim().slice(0, 500)
+    const byHand = carrier === "Hand delivered"
+    const number = byHand ? "" : String(b.tracking_number ?? "").replace(/\s+/g, "").slice(0, 60)
+    const link = byHand ? "" : String(b.tracking_url ?? "").trim().slice(0, 500)
     if (link && !/^https:\/\//.test(link)) {
       throw new MedusaError(MedusaError.Types.INVALID_DATA, "The tracking link should start with https://")
     }
@@ -85,7 +86,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
         to: order.email as string,
         channel: "email",
         template: EmailTemplates.ORDER_SHIPPED,
-        idempotency_key: `order-shipped-${order.id}`,
+        // One key per attempt: a failed send can then be retried by marking it posted again
+        idempotency_key: `order-shipped-${order.id}-${stamp}`,
         resource_id: order.id,
         resource_type: "order",
         data: {
@@ -103,7 +105,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
           trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${order.display_id}`,
           items: (((order as any).items ?? []) as any[]).map((i) => ({
             title: i.product_title || i.title,
-            thumbnail: i.thumbnail ?? null,
+            thumbnail: typeof i.thumbnail === "string" && i.thumbnail.startsWith("https://") ? i.thumbnail : null,
             quantity: Number(i.quantity),
           })),
           emailOptions: {

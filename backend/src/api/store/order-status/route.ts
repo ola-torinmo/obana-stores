@@ -2,17 +2,7 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { readDispatch, trackingLink } from "../../../lib/dispatch"
 
-// Simple per-process rate limit: 10 look-ups per IP per 10 minutes, so order
-// numbers can't be tried one after another to guess someone's email.
-const hits = new Map<string, number[]>()
-function rateLimited(ip: string) {
-  const now = Date.now()
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 10 * 60 * 1000)
-  recent.push(now)
-  hits.set(ip, recent)
-  if (hits.size > 5000) hits.clear()
-  return recent.length > 10
-}
+import { overLimit } from "../../../lib/rate-limit"
 
 const NOT_FOUND =
   "We couldn't find an order with that number and email. Check both match your order confirmation, then try again."
@@ -27,16 +17,20 @@ const royalMailUrl = (n: string) =>
  * answer, and only what the shopper needs to see comes back.
  */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  const ip = (req.headers["cf-connecting-ip"] as string) || req.ip || "unknown"
-  if (rateLimited(ip)) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Too many attempts. Please try again in a few minutes.")
-  }
-
   const b = (req.body ?? {}) as any
   const number = Number(String(b.order_number ?? "").replace(/^\s*(OBANA-|#)?/i, "").trim())
   const email = String(b.email ?? "").trim().toLowerCase()
   if (!Number.isInteger(number) || number <= 0 || number > 1e9 || !email || email.length > 200) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "Please enter your order number and the email you ordered with.")
+  }
+
+  // 10 look-ups per email and per order number every 10 minutes, so neither can be
+  // guessed by trying one value after another. (All customers share the storefront's IP.)
+  const tenMin = 10 * 60 * 1000
+  const byEmail = overLimit(`track:email:${email}`, 10, tenMin)
+  const byNumber = overLimit(`track:order:${number}`, 10, tenMin)
+  if (byEmail || byNumber) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Too many attempts. Please try again in a few minutes.")
   }
 
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
@@ -75,7 +69,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
 
   const live = ((order.fulfillments ?? []) as any[]).filter((f) => f && !f.canceled_at)
   const first = (k: string) =>
-    live.map((f) => f[k]).filter(Boolean).sort()[0] ?? null
+    live.map((f) => f[k]).filter(Boolean).sort((a, b) => +new Date(a) - +new Date(b))[0] ?? null
   const all = (k: string) => live.length > 0 && live.every((f) => f[k])
   const tracking = live
     .flatMap((f) => f.labels ?? [])

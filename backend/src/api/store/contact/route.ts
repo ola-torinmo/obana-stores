@@ -4,16 +4,7 @@ import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/frame
 import { EmailTemplates } from "../../../modules/email-notifications/templates"
 import { RESEND_API_KEY, RESEND_FROM_EMAIL, STORE_SUPPORT_EMAIL } from "../../../lib/constants"
 
-// 5 messages per IP per hour is plenty for a real customer and stops floods.
-const hits = new Map<string, number[]>()
-function rateLimited(ip: string) {
-  const now = Date.now()
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60 * 60 * 1000)
-  recent.push(now)
-  hits.set(ip, recent)
-  if (hits.size > 5000) hits.clear()
-  return recent.length > 5
-}
+import { overLimit } from "../../../lib/rate-limit"
 
 export const CONTACT_TOPICS = [
   "Question about an order",
@@ -35,13 +26,13 @@ const looksLikeSpam = (text: string) =>
  */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const logger = req.scope.resolve(ContainerRegistrationKeys.LOGGER)
-  const ip = (req.headers["cf-connecting-ip"] as string) || req.ip || "unknown"
   const b = (req.body ?? {}) as any
   const clean = (v: unknown, max: number) => String(v ?? "").replace(/\r\n/g, "\n").trim().slice(0, max)
   const name = clean(b.name, 100)
   const email = clean(b.email, 200)
   const topic = CONTACT_TOPICS.includes(b.topic) ? b.topic : "Something else"
-  const orderNumber = clean(b.order_number, 20).replace(/^(OBANA-|#)/i, "")
+  // Accept "1042", "#1042", "OB-1042" or "Order 1042": keep the digits
+  const orderNumber = clean(b.order_number, 20).replace(/\D/g, "")
   const message = clean(b.message, 4000)
 
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 5) {
@@ -51,8 +42,11 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "The order number is the number on your confirmation email, like 1042.")
   }
 
-  // Counted only once the form is filled in properly, so typing mistakes don't lock anyone out
-  if (rateLimited(ip)) {
+  // Counted only once the form is filled in properly, so typing mistakes don't lock anyone out.
+  // 5 an hour from one email address, and 60 an hour in total as a flood guard.
+  // (All customers reach us through the storefront's server, so IPs can't be told apart.)
+  const hour = 60 * 60 * 1000
+  if (overLimit(`contact:${email.toLowerCase()}`, 5, hour) || overLimit("contact:all", 60, hour)) {
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "You've sent a few messages already. Please try again later, or message us on WhatsApp.")
   }
 

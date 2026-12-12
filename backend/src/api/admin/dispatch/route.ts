@@ -10,7 +10,9 @@ import { CARRIERS, readDispatch } from "../../../lib/dispatch"
  */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const since = new Date(Date.now() - 60 * 24 * 3600 * 1000)
+  // A year back, so an order waiting to be packed or posted never drops off the list.
+  // Posted orders are only shown for 14 days (below).
+  const since = new Date(Date.now() - 365 * 24 * 3600 * 1000)
   const { data } = await query.graph({
     entity: "order",
     fields: [

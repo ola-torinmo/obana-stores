@@ -33,7 +33,8 @@ const when = (iso?: string) =>
     : ""
 
 function PostForm({ order, carriers, onDone, onCancel }: { order: Order; carriers: string[]; onDone: () => void; onCancel: () => void }) {
-  const [carrier, setCarrier] = useState(localStorage.getItem("obana-carrier") || carriers[0] || "")
+  const remembered = localStorage.getItem("obana-carrier")
+  const [carrier, setCarrier] = useState(remembered && carriers.includes(remembered) ? remembered : carriers[0] || "")
   const [number, setNumber] = useState("")
   const [link, setLink] = useState("")
   const [busy, setBusy] = useState(false)
@@ -44,7 +45,12 @@ function PostForm({ order, carriers, onDone, onCancel }: { order: Order; carrier
     try {
       const r = await api<{ emailed: boolean }>(`/dispatch/${order.id}`, {
         method: "POST",
-        body: JSON.stringify({ action: "posted", carrier, tracking_number: number, tracking_url: link }),
+        body: JSON.stringify({
+          action: "posted",
+          carrier,
+          tracking_number: noTracking ? "" : number,
+          tracking_url: noTracking ? "" : link,
+        }),
       })
       localStorage.setItem("obana-carrier", carrier)
       toast.success(`Order #${order.display_id} marked posted`, {
