@@ -2,6 +2,7 @@ import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import { Button, Container, Heading, Input, Label, Text, toast, usePrompt } from "@medusajs/ui"
 import { useCallback, useEffect, useState } from "react"
 import { api } from "../lib/journal-api"
+import { ResendShippedForm, Tracking } from "../lib/resend-shipped"
 
 type Kind = "receipt" | "shipped"
 type Info = {
@@ -10,13 +11,15 @@ type Info = {
   can: Record<Kind, boolean>
   posted: boolean
   already_sent: boolean
-  history: { email: Kind; to: string; at: string }[]
+  carriers: string[]
+  tracking: Tracking
+  history: { email: Kind; to: string; at: string; tracking_number?: string | null }[]
 }
 
 const NAME: Record<Kind, string> = { receipt: "Receipt", shipped: "On its way" }
 const WHAT: Record<Kind, string> = {
   receipt: "What they bought, the total and the delivery address.",
-  shipped: "The courier and tracking number from the Packing page.",
+  shipped: "The courier and tracking number. You can check or correct them before it sends.",
 }
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
@@ -27,6 +30,7 @@ const OrderEmailsWidget = ({ data: order }: { data: { id: string; display_id: nu
   const [busy, setBusy] = useState<Kind | null>(null)
   const [other, setOther] = useState(false)
   const [to, setTo] = useState("")
+  const [checking, setChecking] = useState(false)
   const prompt = usePrompt()
 
   const load = useCallback(() => {
@@ -37,11 +41,11 @@ const OrderEmailsWidget = ({ data: order }: { data: { id: string; display_id: nu
   const resend = async (kind: Kind) => {
     const address = other && to.trim() ? to.trim() : info?.email
     if (!address) return toast.error("Type an email address to send it to.")
+    // "On its way" opens the tracking form first, so the number can be checked or corrected
+    if (kind === "shipped") return setChecking(true)
     const ok = await prompt({
       title: `Resend the ${NAME[kind].toLowerCase()} email?`,
-      description: `Order #${order.display_id}'s ${NAME[kind].toLowerCase()} email will be sent again to ${address}.${
-        kind === "shipped" && info?.already_sent ? " This order was marked as sent without tracking, so the email won't have a tracking number." : ""
-      }`,
+      description: `Order #${order.display_id}'s ${NAME[kind].toLowerCase()} email will be sent again to ${address}.`,
       confirmText: "Send it",
       cancelText: "Cancel",
     })
@@ -82,15 +86,29 @@ const OrderEmailsWidget = ({ data: order }: { data: { id: string; display_id: nu
               <div>
                 <Text size="small" weight="plus">{NAME[k]}</Text>
                 <Text size="small" className="text-ui-fg-subtle">
-                  {k === "shipped" && !info.posted ? "Not posted yet. Mark it Posted on the Packing page first." : WHAT[k]}
+                  {k === "shipped" && !info.posted ? "Not posted yet. Add the tracking to mark it posted and email the customer." : WHAT[k]}
                 </Text>
               </div>
-              <Button size="small" variant="secondary" disabled={!info.sending || (k === "shipped" && !info.posted) || (!info.email && !(other && to.trim()))}
+              <Button size="small" variant="secondary" title={k === "shipped" && !info.posted ? "Add tracking and send" : undefined} disabled={!info.sending || (k === "shipped" && !info.posted && !info.email) || (!info.email && !(other && to.trim()))}
                 isLoading={busy === k} onClick={() => resend(k)}>
-                Resend
+                {k === "shipped" && !info.posted ? "Send" : "Resend"}
               </Button>
             </div>
           ))}
+          {checking && (info.posted || !!info.email) && (
+            <div className="px-6 pb-3">
+              <ResendShippedForm
+                orderId={order.id}
+                displayId={order.display_id}
+                posted={info.posted}
+                to={info.posted && other && to.trim() ? to.trim() : undefined}
+                carriers={info.carriers}
+                tracking={info.tracking}
+                onCancel={() => setChecking(false)}
+                onSent={(r) => { setChecking(false); if (!info.posted) return load(); setInfo((i) => (i ? { ...i, history: r.history, tracking: r.tracking, already_sent: false } : i)) }}
+              />
+            </div>
+          )}
 
           <div className="px-6 py-3">
             {other ? (
@@ -114,7 +132,7 @@ const OrderEmailsWidget = ({ data: order }: { data: { id: string; display_id: nu
               <ul className="flex flex-col gap-y-1">
                 {info.history.slice(0, 5).map((h, i) => (
                   <li key={i}>
-                    <Text size="small" className="text-ui-fg-subtle">{NAME[h.email]} to {h.to}, {when(h.at)}</Text>
+                    <Text size="small" className="text-ui-fg-subtle">{NAME[h.email]} to {h.to}, {when(h.at)}{h.tracking_number ? ` (tracking ${h.tracking_number})` : ""}</Text>
                   </li>
                 ))}
               </ul>
