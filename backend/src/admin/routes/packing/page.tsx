@@ -3,6 +3,7 @@ import { ArchiveBox } from "@medusajs/icons"
 import { Badge, Button, Container, Heading, Input, Label, Select, Tabs, Text, toast, usePrompt } from "@medusajs/ui"
 import { useCallback, useEffect, useState } from "react"
 import { api } from "../../lib/journal-api"
+import { ResendShippedForm } from "../../lib/resend-shipped"
 
 // Packing page: built for a phone. Tap Packed when an order is boxed, then Posted
 // (with the courier and tracking number) when it goes out. The customer's Track
@@ -98,6 +99,7 @@ function PostForm({ order, carriers, onDone, onCancel }: { order: Order; carrier
 
 function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: Order; carriers: string[]; reload: () => void; onPacked?: (id: string) => void; justPacked?: boolean }) {
   const [posting, setPosting] = useState(false)
+  const [resending, setResending] = useState(false)
   const [busy, setBusy] = useState(false)
   const prompt = usePrompt()
   const count = order.items.reduce((n, i) => n + i.quantity, 0)
@@ -110,25 +112,6 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
       cancelText: "Cancel",
     })
     if (ok) act("already_sent")
-  }
-
-  const resend = async () => {
-    const ok = await prompt({
-      title: `Resend the "on its way" email?`,
-      description: `Order #${order.display_id}'s "on its way" email will be sent again to ${order.email}.`,
-      confirmText: "Send it",
-      cancelText: "Cancel",
-    })
-    if (!ok) return
-    setBusy(true)
-    try {
-      const r = await api<{ to: string }>(`/dispatch/${order.id}/resend`, { method: "POST", body: JSON.stringify({ email: "shipped" }) })
-      toast.success(`"On its way" email sent`, { description: `To ${r.to}` })
-    } catch (e: any) {
-      toast.error(e.message)
-    } finally {
-      setBusy(false)
-    }
   }
 
   const act = async (action: "packed" | "undo" | "already_sent") => {
@@ -160,7 +143,11 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
     <Container className="p-4">
       <div className="flex items-start justify-between gap-x-3">
         <div>
-          <Heading level="h2">#{order.display_id} · {order.name || order.email}</Heading>
+          <Heading level="h2">
+            <a href={`/app/orders/${order.id}`} className="hover:underline" title={`Open order #${order.display_id}`}>
+              #{order.display_id} · {order.name || order.email}
+            </a>
+          </Heading>
           <Text size="small" className="text-ui-fg-subtle">
             {when(order.created_at)} · {money(order.total, order.currency_code)} · {count} item{count === 1 ? "" : "s"}
           </Text>
@@ -178,6 +165,10 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
         ))}
       </ul>
 
+      <a href={`/app/orders/${order.id}`} className="mt-2 inline-block text-xs text-ui-fg-interactive underline">
+        Open order #{order.display_id}
+      </a>
+
       <Text size="small" className="mt-3 text-ui-fg-subtle">
         To: {order.address}{order.delivery ? ` · ${order.delivery}` : ""}{order.phone ? ` · ${order.phone}` : ""}
       </Text>
@@ -189,11 +180,20 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
             : <>Posted {when(order.dispatch.posted_at)} with {order.dispatch.carrier}{order.dispatch.tracking_number ? ` · ${order.dispatch.tracking_number}` : ""}</>}
         </Text>
       )}
-      {order.stage === "posted" && !order.dispatch.already_sent && order.email && (
-        <button type="button" onClick={resend} disabled={busy} className="mt-2 text-xs text-ui-fg-subtle underline">
-          Resend the "on its way" email
+      {order.stage === "posted" && order.email && (resending ? (
+        <ResendShippedForm
+          orderId={order.id}
+          displayId={order.display_id}
+          carriers={carriers}
+          tracking={{ carrier: order.dispatch.carrier ?? null, tracking_number: order.dispatch.tracking_number ?? null, tracking_url: order.dispatch.tracking_url ?? null }}
+          onCancel={() => setResending(false)}
+          onSent={() => { setResending(false); reload() }}
+        />
+      ) : (
+        <button type="button" onClick={() => setResending(true)} className="mt-2 text-xs text-ui-fg-subtle underline">
+          {order.dispatch.already_sent ? 'Add tracking and send the "on its way" email' : 'Resend the "on its way" email'}
         </button>
-      )}
+      ))}
 
       {justPacked && order.stage === "packed" && !posting && (
         <Text size="small" className="mt-3 rounded-md bg-ui-tag-green-bg px-3 py-2 text-ui-tag-green-text">
