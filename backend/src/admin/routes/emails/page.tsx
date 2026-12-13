@@ -7,10 +7,10 @@ import { api } from "../../lib/journal-api"
 // The Emails page: change the wording of the emails customers receive, see it live,
 // and send yourself a test. Built for someone who has never edited an email before.
 
-type Copy = { subject: string; headline: string; message: string; button: string; show_note: boolean; note: string; help: string }
-type TextKey = Exclude<keyof Copy, "show_note">
+type Copy = { subject: string; headline: string; message: string; button: string; show_note: boolean; note: string; help: string; enabled?: boolean }
+type TextKey = Exclude<keyof Copy, "show_note" | "enabled">
 type Tag = { tag: string; label: string; example: string; about: string }
-type Email = { key: string; title: string; when: string; defaults: Copy; copy: Copy; edited: boolean; tags: Tag[] }
+type Email = { key: string; title: string; when: string; optional?: boolean; defaults: Copy; copy: Copy; edited: boolean; tags: Tag[] }
 type Info = { emails: Email[]; limits: Record<TextKey, number>; sending: "live" | "local" | "off" }
 
 const FIELDS: { key: TextKey; label: string; hint: string; long?: boolean }[] = [
@@ -183,7 +183,7 @@ const EmailsPage = () => {
       </Container>
 
       {/* Which email */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {info.emails.map((e) => (
           <button
             key={e.key}
@@ -197,6 +197,7 @@ const EmailsPage = () => {
             <div className="flex items-center gap-x-2">
               <Text weight="plus">{e.title}</Text>
               {e.edited && <Badge size="2xsmall" color="blue">Your wording</Badge>}
+              {e.optional && e.copy.enabled === false && <Badge size="2xsmall" color="grey">Off</Badge>}
             </div>
             <Text size="small" className="text-ui-fg-subtle">{e.when}</Text>
           </button>
@@ -212,6 +213,18 @@ const EmailsPage = () => {
               Leave a box empty to use the original wording.
             </Text>
           </div>
+
+          {email?.optional && (
+            <div className="flex items-center justify-between gap-x-3 rounded-lg bg-ui-bg-subtle p-4">
+              <div>
+                <Label weight="plus" htmlFor="send-email">Send this email</Label>
+                <Text size="small" className="text-ui-fg-subtle">
+                  {draft.enabled === false ? "Off: customers aren't emailed when their order is packed." : "On: customers are emailed once, when you tap Packed."}
+                </Text>
+              </div>
+              <Switch id="send-email" checked={draft.enabled !== false} onCheckedChange={(v) => set("enabled", v)} />
+            </div>
+          )}
 
           <div className="rounded-lg border border-ui-border-base p-4">
             <Text size="small" weight="plus">Personal details you can add</Text>

@@ -3,7 +3,7 @@ import type { IOrderModuleService } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { CARRIERS, Dispatch, readDispatch } from "../../../../lib/dispatch"
 import { EMAIL_ENABLED } from "../../../../lib/constants"
-import { sendShipped } from "../../../../lib/order-emails"
+import { sendPacked, sendShipped } from "../../../../lib/order-emails"
 
 /**
  * POST /admin/dispatch/:id
@@ -34,9 +34,12 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const now: Dispatch = { ...before }
   const stamp = new Date().toISOString()
   let sendPostedEmail = false
+  let sendPackedEmail = false
 
   if (b.action === "packed") {
     now.packed_at = before.packed_at ?? stamp
+    // Once per order: undoing and packing again doesn't email the customer twice
+    sendPackedEmail = !before.packed_email_sent_at && !before.posted_at && !!order.email && EMAIL_ENABLED
   } else if (b.action === "posted") {
     const carrier = String(b.carrier ?? "")
     if (!(carrier in CARRIERS)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Choose who is delivering it.")
@@ -77,6 +80,19 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   logger.info(`[dispatch] order ${order.display_id}: ${b.action}${now.tracking_number ? ` (${now.carrier} ${now.tracking_number})` : ""}`)
 
   let emailed = false
+  if (sendPackedEmail) {
+    try {
+      const r = await sendPacked(req.scope, order.id, { key: `order-packed-${order.id}-${stamp}` })
+      if (r) {
+        emailed = true
+        now.packed_email_sent_at = stamp
+        await orderService.updateOrders(order.id, { metadata: { ...(order.metadata ?? {}), dispatch: now } })
+      }
+    } catch (e: any) {
+      // The order is still packed; the email is tried again if it's packed again after an undo
+      logger.error(`[dispatch] "packed" email failed for order ${order.display_id}: ${e?.message ?? e}`)
+    }
+  }
   if (sendPostedEmail) {
     try {
       // One key per attempt: a failed send can then be retried by marking it posted again

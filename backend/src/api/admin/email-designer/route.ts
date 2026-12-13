@@ -9,6 +9,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     key,
     title: EMAILS[key].title,
     when: EMAILS[key].when,
+    optional: !!EMAILS[key].optional,
     defaults: EMAILS[key].defaults,
     copy: withDefaults(key, saved[key]),
     edited: !!saved[key] && Object.keys(saved[key] ?? {}).length > 0,

@@ -13,11 +13,14 @@ export type EmailCopy = {
   show_note: boolean
   note: string
   help: string
+  /** Only for emails that can be switched off (the "packed" one). */
+  enabled?: boolean
 }
 
-export type EmailKey = "order_receipt" | "order_shipped"
+export type EmailKey = "order_receipt" | "order_packed" | "order_shipped"
 
-export const EMAILS: Record<EmailKey, { title: string; when: string; defaults: EmailCopy }> = {
+/** `optional`: the email has a "Send this email" switch in the email designer. */
+export const EMAILS: Record<EmailKey, { title: string; when: string; optional?: boolean; defaults: EmailCopy }> = {
   order_receipt: {
     title: "Order receipt",
     when: "Sent to the customer as soon as they pay.",
@@ -29,6 +32,21 @@ export const EMAILS: Record<EmailKey, { title: string; when: string; defaults: E
       show_note: true,
       note: "Thank you for choosing Obana. Every order means so much to us, and I hope what's inside brings a little comfort and joy.",
       help: "Questions about your order?",
+    },
+  },
+  order_packed: {
+    title: "Packed",
+    when: "Sent to the customer when you tap Packed on the Packing page. Not sent if the order goes straight to Posted.",
+    optional: true,
+    defaults: {
+      subject: "Your Obana order #{order} is packed",
+      headline: "It's packed, {name}.",
+      message: "Your order is boxed up and ready to go. We'll email you again with the tracking number as soon as it's posted.",
+      button: "Track your order",
+      show_note: false,
+      note: "Your order has been packed with care. Thank you for shopping with us.",
+      help: "Questions about your order?",
+      enabled: true,
     },
   },
   order_shipped: {
@@ -46,7 +64,7 @@ export const EMAILS: Record<EmailKey, { title: string; when: string; defaults: E
   },
 }
 
-export const LIMITS: Record<keyof Omit<EmailCopy, "show_note">, number> = {
+export const LIMITS: Record<keyof Omit<EmailCopy, "show_note" | "enabled">, number> = {
   subject: 120,
   headline: 90,
   message: 600,
@@ -62,6 +80,7 @@ export function cleanCopy(input: any): Partial<EmailCopy> {
     if (typeof input?.[k] === "string") out[k] = input[k].replace(/\r\n/g, "\n").trim().slice(0, LIMITS[k])
   }
   if (typeof input?.show_note === "boolean") out.show_note = input.show_note
+  if (typeof input?.enabled === "boolean") out.enabled = input.enabled
   return out
 }
 
@@ -78,6 +97,7 @@ export function withDefaults(key: EmailKey, saved?: Partial<EmailCopy> | null): 
     show_note: typeof s.show_note === "boolean" ? s.show_note : d.show_note,
     note: pick("note"),
     help: pick("help"),
+    ...(EMAILS[key].optional ? { enabled: typeof s.enabled === "boolean" ? s.enabled : d.enabled !== false } : {}),
   }
 }
 
@@ -108,6 +128,7 @@ export const TAGS: Record<TagName, { label: string; example: string; about: stri
 }
 export const EMAIL_TAGS: Record<EmailKey, TagName[]> = {
   order_receipt: ["name", "order", "total"],
+  order_packed: ["name", "order"],
   order_shipped: ["name", "order", "courier", "tracking"],
 }
 

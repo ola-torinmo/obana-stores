@@ -134,14 +134,18 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
   const act = async (action: "packed" | "undo" | "already_sent") => {
     setBusy(true)
     try {
-      await api(`/dispatch/${order.id}`, { method: "POST", body: JSON.stringify({ action }) })
+      const r = await api<{ emailed?: boolean }>(`/dispatch/${order.id}`, { method: "POST", body: JSON.stringify({ action }) })
       toast.success(
         action === "packed"
           ? `Order #${order.display_id} packed`
           : action === "already_sent"
           ? `Order #${order.display_id} marked as already sent`
           : `Order #${order.display_id} moved back`,
-        action === "already_sent" ? { description: "The customer was not emailed." } : undefined
+        action === "already_sent"
+          ? { description: "The customer was not emailed." }
+          : action === "packed" && r?.emailed
+          ? { description: "The customer has been emailed that it's packed." }
+          : undefined
       )
       if (action === "packed") onPacked?.(order.id)
       reload()

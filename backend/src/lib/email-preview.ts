@@ -2,6 +2,7 @@ import { render } from "@react-email/components"
 import { generateEmailTemplate, EmailTemplates } from "../modules/email-notifications/templates"
 import { OrderPlacedTemplate } from "../modules/email-notifications/templates/order-placed"
 import { OrderShippedTemplate } from "../modules/email-notifications/templates/order-shipped"
+import { OrderPackedTemplate } from "../modules/email-notifications/templates/order-packed"
 import { EmailCopy, EmailKey, fill } from "./email-copy"
 import { STORE_INSTAGRAM, STORE_NAME, STORE_SUPPORT_EMAIL, STOREFRONT_URL } from "./constants"
 
@@ -22,6 +23,13 @@ export async function renderExample(key: EmailKey, copy: EmailCopy) {
       order: { ...p.order, createdAt: new Date().toISOString() },
     }))
     return { html, subject: fill(copy.subject, { name: p.order.customerFirstName, order: p.order.displayId, total: `£${p.order.total.toFixed(2)}` }) }
+  }
+  if (key === "order_packed") {
+    const p = OrderPackedTemplate.PreviewProps
+    const html = await render(generateEmailTemplate(EmailTemplates.ORDER_PACKED, {
+      ...p, ...site, trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${p.displayId}`, copy,
+    }))
+    return { html, subject: fill(copy.subject, { name: p.firstName, order: p.displayId }) }
   }
   const p = OrderShippedTemplate.PreviewProps
   const html = await render(generateEmailTemplate(EmailTemplates.ORDER_SHIPPED, {
