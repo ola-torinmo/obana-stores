@@ -6,7 +6,7 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
 const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
 const DEFAULT_REGION = process.env.NEXT_PUBLIC_DEFAULT_REGION || "gb"
 
-// Obana sells in the UK only (GBP prices, Royal Mail). Visitors are never
+// Obana sells in the UK only (GBP prices, UK delivery). Visitors are never
 // geo-redirected to other regions: IP location is unreliable (VPNs, iCloud
 // Private Relay, roaming) and sent English-speaking customers to /de, where
 // products have no prices. Add codes here (comma-separated) to open a market.

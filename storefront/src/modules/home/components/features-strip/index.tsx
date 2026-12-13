@@ -6,7 +6,7 @@ const features = [
   { icon: "/tested-trusted.png", label: "Founded by a midwife" },
   { icon: "/beautiful-designs.png", label: "Build your own gift box" },
   { icon: "/premium-quality.png", label: "Add a gift message" },
-  { icon: "/swift-delivery.png", label: "UK delivery, Royal Mail Tracked" },
+  { icon: "/swift-delivery.png", label: "Tracked UK delivery" },
 ]
 
 const FeaturesStrip = () => {

@@ -2,10 +2,16 @@ import { ReactNode } from 'react'
 import { MedusaError } from '@medusajs/framework/utils'
 import { InviteUserEmail, INVITE_USER, isInviteUserData } from './invite-user'
 import { OrderPlacedTemplate, ORDER_PLACED, isOrderPlacedTemplateData } from './order-placed'
+import { NewOrderAlertTemplate, NEW_ORDER_ALERT, isNewOrderAlertData } from './new-order-alert'
+import { OrderShippedTemplate, ORDER_SHIPPED, isOrderShippedTemplateData } from './order-shipped'
+import { ContactMessageTemplate, CONTACT_MESSAGE, isContactMessageData } from './contact-message'
 
 export const EmailTemplates = {
   INVITE_USER,
-  ORDER_PLACED
+  ORDER_PLACED,
+  NEW_ORDER_ALERT,
+  ORDER_SHIPPED,
+  CONTACT_MESSAGE
 } as const
 
 export type EmailTemplateType = keyof typeof EmailTemplates
@@ -30,6 +36,27 @@ export function generateEmailTemplate(templateKey: string, data: unknown): React
       }
       return <OrderPlacedTemplate {...data} />
 
+    case EmailTemplates.NEW_ORDER_ALERT:
+      if (!isNewOrderAlertData(data)) {
+        throw new MedusaError(
+          MedusaError.Types.INVALID_DATA,
+          `Invalid data for template "${EmailTemplates.NEW_ORDER_ALERT}"`
+        )
+      }
+      return <NewOrderAlertTemplate {...data} />
+
+    case EmailTemplates.ORDER_SHIPPED:
+      if (!isOrderShippedTemplateData(data)) {
+        throw new MedusaError(MedusaError.Types.INVALID_DATA, `Invalid data for template "${EmailTemplates.ORDER_SHIPPED}"`)
+      }
+      return <OrderShippedTemplate {...data} />
+
+    case EmailTemplates.CONTACT_MESSAGE:
+      if (!isContactMessageData(data)) {
+        throw new MedusaError(MedusaError.Types.INVALID_DATA, `Invalid data for template "${EmailTemplates.CONTACT_MESSAGE}"`)
+      }
+      return <ContactMessageTemplate {...data} />
+
     default:
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
@@ -38,4 +65,4 @@ export function generateEmailTemplate(templateKey: string, data: unknown): React
   }
 }
 
-export { InviteUserEmail, OrderPlacedTemplate }
+export { InviteUserEmail, OrderPlacedTemplate, NewOrderAlertTemplate, OrderShippedTemplate, ContactMessageTemplate }

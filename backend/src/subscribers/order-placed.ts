@@ -6,10 +6,18 @@ import type { SubscriberArgs, SubscriberConfig } from '@medusajs/framework'
 import type { INotificationModuleService } from '@medusajs/framework/types'
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils'
 import { EmailTemplates } from '../modules/email-notifications/templates'
+import { fill, getEmailCopy } from '../lib/email-copy'
+
+const safeMoney = (amount: number, currency?: string) => {
+  try {
+    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: String(currency || 'gbp').toUpperCase() }).format(Number(amount) || 0)
+  } catch {
+    return `${(Number(amount) || 0).toFixed(2)}`
+  }
+}
 import type { OrderPlacedTemplateProps } from '../modules/email-notifications/templates/order-placed'
 import {
-  RESEND_API_KEY,
-  RESEND_FROM_EMAIL,
+  EMAIL_ENABLED,
   STORE_INSTAGRAM,
   STORE_NAME,
   STORE_SUPPORT_EMAIL,
@@ -24,7 +32,7 @@ export default async function orderPlacedHandler({
 }: SubscriberArgs<{ id: string }>) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
 
-  if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) {
+  if (!EMAIL_ENABLED) {
     logger.warn('[order-receipt] RESEND_API_KEY / RESEND_FROM_EMAIL not set, skipping receipt')
     return
   }
@@ -93,7 +101,7 @@ export default async function orderPlacedHandler({
       logoUrl: `${STOREFRONT_URL}/logo-cropped.png`,
       supportEmail: STORE_SUPPORT_EMAIL,
       instagram: STORE_INSTAGRAM,
-      preview: `Thanks for your order! Here's your receipt for order #${order.display_id}.`,
+      trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${order.display_id}`,
       order: {
         displayId: order.display_id as any,
         createdAt: new Date(order.created_at as any).toISOString(),
@@ -119,7 +127,9 @@ export default async function orderPlacedHandler({
       },
     }
 
-    // 3. Send it. The idempotency key stops a duplicate receipt if the event is retried.
+    // 3. Send it with the wording from the admin Emails page.
+    // The idempotency key stops a duplicate receipt if the event is retried.
+    const copy = await getEmailCopy(container, 'order_receipt')
     await notificationService.createNotifications({
       to: order.email,
       channel: 'email',
@@ -129,8 +139,13 @@ export default async function orderPlacedHandler({
       resource_type: 'order',
       data: {
         ...data,
+        copy,
         emailOptions: {
-          subject: `Your receipt for order #${order.display_id}`,
+          subject: fill(copy.subject, {
+            name: data.order.customerFirstName,
+            order: order.display_id,
+            total: safeMoney(data.order.total, data.order.currencyCode),
+          }),
           ...(STORE_SUPPORT_EMAIL ? { replyTo: STORE_SUPPORT_EMAIL } : {}),
         },
       },

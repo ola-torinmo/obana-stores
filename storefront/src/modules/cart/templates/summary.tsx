@@ -41,7 +41,7 @@ const Summary = ({ cart }: SummaryProps) => {
         <li className="flex gap-2"><span aria-hidden="true" className="text-obana-pink-text">✓</span> No account needed to check out</li>
         <li className="flex gap-2"><span aria-hidden="true" className="text-obana-pink-text">✓</span> Secure payment by Stripe</li>
         <li className="flex gap-2">
-          <span aria-hidden="true" className="text-obana-pink-text">✓</span> UK delivery by {STORE_INFO.delivery.standardMethod} ({STORE_INFO.delivery.standardEstimate})
+          <span aria-hidden="true" className="text-obana-pink-text">✓</span> Tracked UK delivery ({STORE_INFO.delivery.standardEstimate})
         </li>
       </ul>
 

@@ -78,12 +78,30 @@ export const RESEND_API_KEY = process.env.RESEND_API_KEY;
 export const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || process.env.RESEND_FROM;
 
 /**
+ * (laptop only) LOCAL_SMTP=localhost:1025 sends every email to MailHog instead of Resend,
+ * so the whole shop can be tried without a Resend key. Never set it on Railway.
+ */
+export const LOCAL_SMTP = process.env.LOCAL_SMTP || '';
+
+/** True when the shop can send email: through Resend, or to MailHog on a laptop. */
+export const EMAIL_ENABLED = !!(RESEND_API_KEY && RESEND_FROM_EMAIL) || !!LOCAL_SMTP;
+
+/**
  * (optional) Store details used in customer emails (order receipts etc.)
  * STORE_SUPPORT_EMAIL is used as the reply-to, so customers can just hit reply.
  */
 export const STORE_NAME = process.env.STORE_NAME || 'The Obana Company'
-export const STOREFRONT_URL = (process.env.STOREFRONT_URL || 'https://theobanacompany.co.uk').replace(/\/$/, '')
-export const STORE_SUPPORT_EMAIL = process.env.STORE_SUPPORT_EMAIL
+export const STOREFRONT_URL = (process.env.STOREFRONT_URL || 'https://www.theobanacompany.co.uk').replace(/\/$/, '')
+export const STORE_SUPPORT_EMAIL = process.env.STORE_SUPPORT_EMAIL || 'Obanacompany@gmail.com'
+
+/**
+ * Who gets the "New order" email for every order. Several addresses can be
+ * given, separated by commas. Defaults to STORE_SUPPORT_EMAIL.
+ */
+export const STORE_ORDER_ALERT_EMAILS = (process.env.STORE_ORDER_ALERT_EMAIL || STORE_SUPPORT_EMAIL)
+  .split(',')
+  .map((e) => e.trim())
+  .filter(Boolean)
 export const STORE_INSTAGRAM = process.env.STORE_INSTAGRAM || 'theobanacompany'
 
 /**

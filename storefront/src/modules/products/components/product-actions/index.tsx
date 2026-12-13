@@ -267,7 +267,7 @@ export default function ProductActions({
           )}
           <p>
             <span className="font-semibold text-[#101010]">UK delivery:</span>{" "}
-            {STORE_INFO.delivery.standardMethod},{" "}
+            Tracked,{" "}
             {STORE_INFO.delivery.standardEstimate}.
           </p>
           {STORE_INFO.delivery.dispatchTime && (

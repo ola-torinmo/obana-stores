@@ -1,3 +1,5 @@
+import { render } from '@react-email/components'
+import { LOCAL_SMTP, sendLocalMail } from '../../../lib/local-smtp'
 import { Logger, NotificationTypes } from '@medusajs/framework/types'
 import { AbstractNotificationProviderService, MedusaError } from '@medusajs/framework/utils'
 import { Resend, CreateEmailOptions } from 'resend'
@@ -93,20 +95,35 @@ export class ResendNotificationService extends AbstractNotificationProviderServi
       scheduledAt: emailOptions.scheduledAt
     }
 
+    // On a laptop with LOCAL_SMTP set, send to MailHog instead of Resend
+    if (LOCAL_SMTP) {
+      const html = await render(emailContent as any)
+      await sendLocalMail({ from: message.from as string, to: String(notification.to), subject: message.subject as string, html })
+      this.logger_.log(`Sent "${notification.template}" email to ${notification.to} via the local mail server (MailHog)`)
+      return { id: `local-${Date.now()}` }
+    }
+
     // Send the email via Resend
+    // Resend reports most failures (bad key, unverified sender) in `error`
+    // rather than by throwing, so both have to be checked.
+    let sent: Awaited<ReturnType<Resend['emails']['send']>>
     try {
-      await this.resend.emails.send(message)
-      this.logger_.log(
-        `Successfully sent "${notification.template}" email to ${notification.to} via Resend`
-      )
-      return {} // Return an empty object on success
+      sent = await this.resend.emails.send(message)
     } catch (error) {
-      const errorCode = error.code
-      const responseError = error.response?.body?.errors?.[0]
       throw new MedusaError(
         MedusaError.Types.UNEXPECTED_STATE,
-        `Failed to send "${notification.template}" email to ${notification.to} via Resend: ${errorCode} - ${responseError?.message ?? 'unknown error'}`
+        `Failed to send "${notification.template}" email to ${notification.to} via Resend: ${error?.message ?? error}`
       )
     }
+    if (sent.error) {
+      throw new MedusaError(
+        MedusaError.Types.UNEXPECTED_STATE,
+        `Failed to send "${notification.template}" email to ${notification.to} via Resend: ${sent.error.name} - ${sent.error.message}`
+      )
+    }
+    this.logger_.log(
+      `Successfully sent "${notification.template}" email to ${notification.to} via Resend (id ${sent.data?.id})`
+    )
+    return { id: sent.data?.id }
   }
 }

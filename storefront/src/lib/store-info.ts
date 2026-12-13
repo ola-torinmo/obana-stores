@@ -16,10 +16,10 @@ export const STORE_INFO = {
   },
 
   delivery: {
-    // Matches the live checkout's shipping option ("Royal Mail Tracked
-    // (2–3 working days)"). The price itself is shown by checkout, which
-    // also applies any delivery offers, so it is not repeated here.
-    standardMethod: "Royal Mail Tracked",
+    // Courier-neutral: the shop no longer uses only Royal Mail. The courier for
+    // each order is chosen on the admin Packing page and shown on Track your order.
+    // The price is shown by checkout, which also applies any delivery offers.
+    standardMethod: "tracked delivery",
     standardEstimate: "2–3 working days",
     // Requires confirmation from the business before being shown:
     dispatchTime: null as string | null, // e.g. "Orders placed before 2pm are dispatched the same working day"

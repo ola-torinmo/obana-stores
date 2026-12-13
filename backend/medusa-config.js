@@ -9,6 +9,7 @@ import {
   REDIS_URL,
   RESEND_API_KEY,
   RESEND_FROM_EMAIL,
+  LOCAL_SMTP,
   SENDGRID_API_KEY,
   SENDGRID_FROM_EMAIL,
   SHOULD_DISABLE_ADMIN,
@@ -169,7 +170,7 @@ const medusaConfig = {
         }
       }
     }] : []),
-    ...(SENDGRID_API_KEY && SENDGRID_FROM_EMAIL || RESEND_API_KEY && RESEND_FROM_EMAIL ? [{
+    ...(SENDGRID_API_KEY && SENDGRID_FROM_EMAIL || RESEND_API_KEY && RESEND_FROM_EMAIL || LOCAL_SMTP ? [{
       key: Modules.NOTIFICATION,
       resolve: '@medusajs/notification',
       options: {
@@ -183,13 +184,14 @@ const medusaConfig = {
               from: SENDGRID_FROM_EMAIL,
             }
           }] : []),
-          ...(RESEND_API_KEY && RESEND_FROM_EMAIL ? [{
+          ...(RESEND_API_KEY && RESEND_FROM_EMAIL || LOCAL_SMTP ? [{
             resolve: './src/modules/email-notifications',
             id: 'resend',
             options: {
               channels: ['email'],
-              api_key: RESEND_API_KEY,
-              from: RESEND_FROM_EMAIL,
+              // On a laptop with LOCAL_SMTP, emails go to MailHog and the key isn't used
+              api_key: RESEND_API_KEY || 'local-only',
+              from: RESEND_FROM_EMAIL || 'The Obana Company <orders@obana.local>',
             },
           }] : []),
         ]

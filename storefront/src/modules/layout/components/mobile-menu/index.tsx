@@ -90,6 +90,12 @@ export default function MobileMenu() {
                   </LocalizedClientLink>
                 )
               )}
+              <LocalizedClientLink href="/track-order" className={linkClass} onClick={() => setIsOpen(false)}>
+                Track your order
+              </LocalizedClientLink>
+              <LocalizedClientLink href="/contact" className={linkClass} onClick={() => setIsOpen(false)}>
+                Contact us
+              </LocalizedClientLink>
             </nav>
           </div>
         </>
