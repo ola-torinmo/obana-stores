@@ -143,7 +143,11 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
     <Container className="p-4">
       <div className="flex items-start justify-between gap-x-3">
         <div>
-          <Heading level="h2">#{order.display_id} · {order.name || order.email}</Heading>
+          <Heading level="h2">
+            <a href={`/app/orders/${order.id}`} className="hover:underline" title={`Open order #${order.display_id}`}>
+              #{order.display_id} · {order.name || order.email}
+            </a>
+          </Heading>
           <Text size="small" className="text-ui-fg-subtle">
             {when(order.created_at)} · {money(order.total, order.currency_code)} · {count} item{count === 1 ? "" : "s"}
           </Text>
@@ -160,6 +164,10 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
           </li>
         ))}
       </ul>
+
+      <a href={`/app/orders/${order.id}`} className="mt-2 inline-block text-xs text-ui-fg-interactive underline">
+        Open order #{order.display_id}
+      </a>
 
       <Text size="small" className="mt-3 text-ui-fg-subtle">
         To: {order.address}{order.delivery ? ` · ${order.delivery}` : ""}{order.phone ? ` · ${order.phone}` : ""}
