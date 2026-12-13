@@ -16,6 +16,7 @@ import {
  * POST /admin/dispatch/:id
  *   { action: "packed" }                                      mark packed
  *   { action: "posted", carrier, tracking_number?, tracking_url? }  mark posted (emails the customer once)
+ *   { action: "already_sent" }                                sent outside the Packing page: mark posted, never email
  *   { action: "undo" }                                        step back one stage (a mistaken tap)
  */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -59,10 +60,18 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     now.tracking_url = link || null
     sendPostedEmail = !before.posted_email_sent_at && !!order.email && EMAIL_ENABLED
     if (sendPostedEmail) now.posted_email_sent_at = stamp
+  } else if (b.action === "already_sent") {
+    // Posted with no courier or tracking, and the email counted as done so it is never sent later
+    Object.assign(now, {
+      packed_at: before.packed_at ?? stamp,
+      posted_at: before.posted_at ?? stamp,
+      already_sent: true,
+      posted_email_sent_at: before.posted_email_sent_at ?? `skipped:${stamp}`,
+    })
   } else if (b.action === "undo") {
     if (before.posted_at) {
       // Keep posted_email_sent_at, so posting again doesn't email the customer a second time
-      Object.assign(now, { posted_at: null, carrier: null, tracking_number: null, tracking_url: null })
+      Object.assign(now, { posted_at: null, carrier: null, tracking_number: null, tracking_url: null, already_sent: false })
     } else {
       now.packed_at = null
     }

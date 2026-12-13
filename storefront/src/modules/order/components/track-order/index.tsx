@@ -96,12 +96,14 @@ function OrderProgress({ order }: { order: TrackedOrder }) {
   const posted = order.tracking.length > 0 || !!order.shipped_at
   const steps = [
     { label: "Order received and paid", at: order.created_at, done: true, note: "We've got your order." },
-    { label: "Packed", at: order.packed_at, done: !!order.packed_at || posted, note: "Your order is packed and ready to go." },
+    { label: "Packed", at: order.already_sent ? null : order.packed_at, done: !!order.packed_at || posted, note: "Your order is packed and ready to go." },
     {
       label: "Posted",
-      at: order.shipped_at,
+      at: order.already_sent ? null : order.shipped_at,
       done: posted,
-      note: `On its way${order.carrier && !/^(other|hand delivered)$/i.test(order.carrier) ? ` with ${order.carrier}` : ""}. Tracked deliveries usually arrive in ${STORE_INFO.delivery.standardEstimate}.`,
+      note: order.already_sent
+        ? "This order was sent before we started recording tracking numbers. If it hasn't arrived, message us and we'll help."
+        : `On its way${order.carrier && !/^(other|hand delivered)$/i.test(order.carrier) ? ` with ${order.carrier}` : ""}. Tracked deliveries usually arrive in ${STORE_INFO.delivery.standardEstimate}.`,
     },
     { label: "Delivered", at: order.delivered_at, done: !!order.delivered_at, note: null },
   ]

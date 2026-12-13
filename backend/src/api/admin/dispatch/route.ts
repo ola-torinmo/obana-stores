@@ -1,6 +1,6 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
-import { CARRIERS, readDispatch } from "../../../lib/dispatch"
+import { CARRIERS, PACKING_STARTED_AT, readDispatch } from "../../../lib/dispatch"
 
 /**
  * GET /admin/dispatch
@@ -50,10 +50,12 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         })),
         dispatch: d,
         stage: d.posted_at ? "posted" : d.packed_at ? "packed" : "to_pack",
+        before_packing_page: new Date(o.created_at) < new Date(PACKING_STARTED_AT),
       }
     })
     .filter((o) => o.stage !== "posted" || new Date(o.dispatch.posted_at as string).getTime() > recentlyPosted)
     .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))
 
-  res.json({ orders, carriers: Object.keys(CARRIERS) })
+  const older = orders.filter((o) => o.stage !== "posted" && o.before_packing_page).length
+  res.json({ orders, carriers: Object.keys(CARRIERS), older_unsent: older, packing_started_at: PACKING_STARTED_AT })
 }

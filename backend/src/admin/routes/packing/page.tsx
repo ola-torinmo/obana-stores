@@ -1,6 +1,6 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { ArchiveBox } from "@medusajs/icons"
-import { Badge, Button, Container, Heading, Input, Label, Select, Tabs, Text, toast } from "@medusajs/ui"
+import { Badge, Button, Container, Heading, Input, Label, Select, Tabs, Text, toast, usePrompt } from "@medusajs/ui"
 import { useCallback, useEffect, useState } from "react"
 import { api } from "../../lib/journal-api"
 
@@ -22,7 +22,8 @@ type Order = {
   address: string
   items: Item[]
   stage: "to_pack" | "packed" | "posted"
-  dispatch: { packed_at?: string; posted_at?: string; carrier?: string; tracking_number?: string; tracking_url?: string }
+  before_packing_page: boolean
+  dispatch: { packed_at?: string; posted_at?: string; carrier?: string; tracking_number?: string; tracking_url?: string; already_sent?: boolean }
 }
 
 const money = (n: number, c: string) =>
@@ -98,13 +99,31 @@ function PostForm({ order, carriers, onDone, onCancel }: { order: Order; carrier
 function OrderCard({ order, carriers, reload }: { order: Order; carriers: string[]; reload: () => void }) {
   const [posting, setPosting] = useState(false)
   const [busy, setBusy] = useState(false)
+  const prompt = usePrompt()
   const count = order.items.reduce((n, i) => n + i.quantity, 0)
 
-  const act = async (action: "packed" | "undo") => {
+  const alreadySent = async () => {
+    const ok = await prompt({
+      title: `Mark order #${order.display_id} as already sent?`,
+      description: "Use this for an order you posted without the Packing page. It moves to Posted and the customer is not emailed.",
+      confirmText: "Mark as already sent",
+      cancelText: "Cancel",
+    })
+    if (ok) act("already_sent")
+  }
+
+  const act = async (action: "packed" | "undo" | "already_sent") => {
     setBusy(true)
     try {
       await api(`/dispatch/${order.id}`, { method: "POST", body: JSON.stringify({ action }) })
-      toast.success(action === "packed" ? `Order #${order.display_id} packed` : `Order #${order.display_id} moved back`)
+      toast.success(
+        action === "packed"
+          ? `Order #${order.display_id} packed`
+          : action === "already_sent"
+          ? `Order #${order.display_id} marked as already sent`
+          : `Order #${order.display_id} moved back`,
+        action === "already_sent" ? { description: "The customer was not emailed." } : undefined
+      )
       reload()
     } catch (e: any) {
       toast.error(e.message)
@@ -141,8 +160,9 @@ function OrderCard({ order, carriers, reload }: { order: Order; carriers: string
 
       {order.stage === "posted" && (
         <Text size="small" className="mt-2">
-          Posted {when(order.dispatch.posted_at)} with {order.dispatch.carrier}
-          {order.dispatch.tracking_number ? ` · ${order.dispatch.tracking_number}` : ""}
+          {order.dispatch.already_sent
+            ? "Marked as already sent (no tracking recorded, customer not emailed)"
+            : <>Posted {when(order.dispatch.posted_at)} with {order.dispatch.carrier}{order.dispatch.tracking_number ? ` · ${order.dispatch.tracking_number}` : ""}</>}
         </Text>
       )}
 
@@ -163,6 +183,11 @@ function OrderCard({ order, carriers, reload }: { order: Order; carriers: string
           )}
         </div>
       )}
+      {!posting && order.stage !== "posted" && (
+        <button type="button" onClick={alreadySent} className="mt-3 text-xs text-ui-fg-subtle underline">
+          Already sent this another way? Mark as sent without emailing
+        </button>
+      )}
     </Container>
   )
 }
@@ -170,15 +195,21 @@ function OrderCard({ order, carriers, reload }: { order: Order; carriers: string
 const PackingPage = () => {
   const [orders, setOrders] = useState<Order[]>([])
   const [carriers, setCarriers] = useState<string[]>([])
+  const [olderUnsent, setOlderUnsent] = useState(0)
+  const [startedAt, setStartedAt] = useState("")
+  const [marking, setMarking] = useState(false)
+  const prompt = usePrompt()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setError(null)
     try {
-      const r = await api<{ orders: Order[]; carriers: string[] }>("/dispatch")
+      const r = await api<{ orders: Order[]; carriers: string[]; older_unsent: number; packing_started_at: string }>("/dispatch")
       setOrders(r.orders)
       setCarriers(r.carriers)
+      setOlderUnsent(r.older_unsent)
+      setStartedAt(r.packing_started_at)
     } catch (e: any) {
       setError(e.message)
     } finally {
@@ -191,6 +222,33 @@ const PackingPage = () => {
     const t = setInterval(load, 60_000) // new orders appear without refreshing
     return () => clearInterval(t)
   }, [load])
+
+  const startedDay = startedAt ? new Date(startedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : ""
+
+  const markOlder = async () => {
+    try {
+      const { count } = await api<{ count: number }>("/dispatch/already-sent", { method: "POST", body: JSON.stringify({}) })
+      if (!count) return load()
+      const ok = await prompt({
+        title: `Mark ${count} older order${count === 1 ? "" : "s"} as already sent?`,
+        description:
+          count === 1
+            ? `It was placed before ${startedDay}, before the Packing page existed. It moves to Posted with no tracking number, and the customer is not emailed. You can undo it on the order.`
+            : `These were placed before ${startedDay}, before the Packing page existed. They move to Posted with no tracking number, and no customer is emailed. You can still undo any of them one by one.`,
+        confirmText: `Mark ${count} as sent`,
+        cancelText: "Cancel",
+      })
+      if (!ok) return
+      setMarking(true)
+      const r = await api<{ marked: number }>("/dispatch/already-sent", { method: "POST", body: JSON.stringify({ confirm: true }) })
+      toast.success(`${r.marked} older order${r.marked === 1 ? "" : "s"} marked as already sent`, { description: "No customers were emailed." })
+      load()
+    } catch (e: any) {
+      toast.error(e.message)
+    } finally {
+      setMarking(false)
+    }
+  }
 
   const group = (s: Order["stage"]) => orders.filter((o) => o.stage === s)
   const list = (s: Order["stage"], empty: string) =>
@@ -209,6 +267,21 @@ const PackingPage = () => {
         <Button variant="secondary" size="small" onClick={load}>Refresh</Button>
       </div>
       {error && <Text className="text-ui-fg-error">{error}</Text>}
+      {olderUnsent > 0 && (
+        <Container className="flex flex-col gap-y-3 border border-ui-tag-orange-border bg-ui-tag-orange-bg p-4">
+          <div>
+            <Text weight="plus">
+              {olderUnsent} older order{olderUnsent === 1 ? " is" : "s are"} still listed as not sent
+            </Text>
+            <Text size="small" className="text-ui-fg-subtle">
+              {olderUnsent === 1 ? "It was" : "They were"} placed before {startedDay}, before this page existed. If {olderUnsent === 1 ? "it's" : "they've"} already been posted, mark {olderUnsent === 1 ? "it" : "them"} as sent so {olderUnsent === 1 ? "it leaves" : "they leave"} this list. Customers are not emailed.
+            </Text>
+          </div>
+          <div>
+            <Button variant="secondary" onClick={markOlder} isLoading={marking}>Mark older orders as already sent</Button>
+          </div>
+        </Container>
+      )}
       {loading ? (
         <Text className="text-ui-fg-subtle">Loading orders…</Text>
       ) : (
