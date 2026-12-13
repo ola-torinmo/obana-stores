@@ -1,11 +1,5 @@
 import { sdk } from "@lib/config"
 import { cache } from "react"
-import {
-  getStarterArticle,
-  getStarterAuthor,
-  listStarterArticles,
-  listStarterCategories,
-} from "./journal-starter"
 
 export type JournalArticle = {
   id: string
@@ -33,15 +27,6 @@ export type JournalCategory = { id: string; name: string; handle: string; descri
 // Articles change rarely; cache for a minute so scheduled posts appear promptly.
 const opts: { next: { revalidate: number; tags: string[] } } = { next: { revalidate: 60, tags: ["journal"] } }
 
-// Null until the backend's Journal is set up: an older backend has no Journal
-// API, and a newly set up one has no categories yet. The starter articles are
-// shown until then.
-const getBackendCategories = cache(async () =>
-  sdk.client
-    .fetch<{ categories: JournalCategory[] }>("/store/journal/categories", opts)
-    .then((r) => (r.categories.length ? r.categories : null))
-    .catch(() => null)
-)
 
 export async function listArticles(query: {
   q?: string
@@ -54,8 +39,6 @@ export async function listArticles(query: {
   limit?: number
   offset?: number
 } = {}) {
-  if (!(await getBackendCategories())) return listStarterArticles(query)
-
   const params: Record<string, string> = {}
   for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== "") params[k] = String(v)
   return sdk.client
@@ -64,20 +47,19 @@ export async function listArticles(query: {
 }
 
 export async function getArticle(slug: string) {
-  if (!(await getBackendCategories())) return getStarterArticle(slug)
-
   return sdk.client
     .fetch<{ article: JournalArticle; related: JournalArticle[] }>(`/store/journal/articles/${encodeURIComponent(slug)}`, opts)
     .catch(() => null)
 }
 
-export async function listJournalCategories() {
-  return (await getBackendCategories()) ?? listStarterCategories()
-}
+export const listJournalCategories = cache(async () =>
+  sdk.client
+    .fetch<{ categories: JournalCategory[] }>("/store/journal/categories", opts)
+    .then((r) => r.categories)
+    .catch(() => [] as JournalCategory[])
+)
 
 export async function getAuthor(handle: string) {
-  if (!(await getBackendCategories())) return getStarterAuthor(handle)
-
   return sdk.client
     .fetch<{ author: NonNullable<JournalArticle["author"]>; articles: JournalArticle[] }>(
       `/store/journal/authors/${encodeURIComponent(handle)}`,
