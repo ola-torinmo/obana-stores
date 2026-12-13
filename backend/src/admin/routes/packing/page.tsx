@@ -96,7 +96,7 @@ function PostForm({ order, carriers, onDone, onCancel }: { order: Order; carrier
   )
 }
 
-function OrderCard({ order, carriers, reload }: { order: Order; carriers: string[]; reload: () => void }) {
+function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: Order; carriers: string[]; reload: () => void; onPacked?: (id: string) => void; justPacked?: boolean }) {
   const [posting, setPosting] = useState(false)
   const [busy, setBusy] = useState(false)
   const prompt = usePrompt()
@@ -124,6 +124,7 @@ function OrderCard({ order, carriers, reload }: { order: Order; carriers: string
           : `Order #${order.display_id} moved back`,
         action === "already_sent" ? { description: "The customer was not emailed." } : undefined
       )
+      if (action === "packed") onPacked?.(order.id)
       reload()
     } catch (e: any) {
       toast.error(e.message)
@@ -166,6 +167,12 @@ function OrderCard({ order, carriers, reload }: { order: Order; carriers: string
         </Text>
       )}
 
+      {justPacked && order.stage === "packed" && !posting && (
+        <Text size="small" className="mt-3 rounded-md bg-ui-tag-green-bg px-3 py-2 text-ui-tag-green-text">
+          Packed ✓ It's now under To post. Post it now, or carry on packing.
+        </Text>
+      )}
+
       {posting ? (
         <PostForm order={order} carriers={carriers} onCancel={() => setPosting(false)} onDone={() => { setPosting(false); reload() }} />
       ) : (
@@ -200,6 +207,9 @@ const PackingPage = () => {
   const [marking, setMarking] = useState(false)
   const prompt = usePrompt()
   const [loading, setLoading] = useState(true)
+  const [tab, setTab] = useState("to_pack")
+  // Orders packed from the To pack tab stay there (with Posted… and Undo) until you switch tabs
+  const [kept, setKept] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -251,10 +261,16 @@ const PackingPage = () => {
   }
 
   const group = (s: Order["stage"]) => orders.filter((o) => o.stage === s)
+  const shown = (s: Order["stage"]) =>
+    s === "to_pack" ? orders.filter((o) => o.stage === "to_pack" || (o.stage === "packed" && kept.includes(o.id))) : group(s)
   const list = (s: Order["stage"], empty: string) =>
-    group(s).length ? (
+    shown(s).length ? (
       <div className="flex flex-col gap-y-3">
-        {group(s).map((o) => <OrderCard key={o.id} order={o} carriers={carriers} reload={load} />)}
+        {shown(s).map((o) => (
+          <OrderCard key={o.id} order={o} carriers={carriers} reload={load}
+            justPacked={s === "to_pack" && o.stage === "packed"}
+            onPacked={(id) => setKept((k) => (k.includes(id) ? k : [...k, id]))} />
+        ))}
       </div>
     ) : (
       <Text className="py-8 text-center text-ui-fg-subtle">{empty}</Text>
@@ -285,7 +301,7 @@ const PackingPage = () => {
       {loading ? (
         <Text className="text-ui-fg-subtle">Loading orders…</Text>
       ) : (
-        <Tabs defaultValue="to_pack">
+        <Tabs value={tab} onValueChange={(v) => { setTab(v); setKept([]) }}>
           <Tabs.List>
             <Tabs.Trigger value="to_pack">To pack ({group("to_pack").length})</Tabs.Trigger>
             <Tabs.Trigger value="packed">To post ({group("packed").length})</Tabs.Trigger>
