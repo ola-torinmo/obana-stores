@@ -78,6 +78,15 @@ export const RESEND_API_KEY = process.env.RESEND_API_KEY;
 export const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || process.env.RESEND_FROM;
 
 /**
+ * (laptop only) LOCAL_SMTP=localhost:1025 sends every email to MailHog instead of Resend,
+ * so the whole shop can be tried without a Resend key. Never set it on Railway.
+ */
+export const LOCAL_SMTP = process.env.LOCAL_SMTP || '';
+
+/** True when the shop can send email: through Resend, or to MailHog on a laptop. */
+export const EMAIL_ENABLED = !!(RESEND_API_KEY && RESEND_FROM_EMAIL) || !!LOCAL_SMTP;
+
+/**
  * (optional) Store details used in customer emails (order receipts etc.)
  * STORE_SUPPORT_EMAIL is used as the reply-to, so customers can just hit reply.
  */

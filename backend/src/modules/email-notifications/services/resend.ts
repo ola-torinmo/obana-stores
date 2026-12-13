@@ -1,3 +1,5 @@
+import { render } from '@react-email/components'
+import { LOCAL_SMTP, sendLocalMail } from '../../../lib/local-smtp'
 import { Logger, NotificationTypes } from '@medusajs/framework/types'
 import { AbstractNotificationProviderService, MedusaError } from '@medusajs/framework/utils'
 import { Resend, CreateEmailOptions } from 'resend'
@@ -91,6 +93,14 @@ export class ResendNotificationService extends AbstractNotificationProviderServi
           }))
         : undefined,
       scheduledAt: emailOptions.scheduledAt
+    }
+
+    // On a laptop with LOCAL_SMTP set, send to MailHog instead of Resend
+    if (LOCAL_SMTP) {
+      const html = await render(emailContent as any)
+      await sendLocalMail({ from: message.from as string, to: String(notification.to), subject: message.subject as string, html })
+      this.logger_.log(`Sent "${notification.template}" email to ${notification.to} via the local mail server (MailHog)`)
+      return { id: `local-${Date.now()}` }
     }
 
     // Send the email via Resend

@@ -5,8 +5,7 @@ import { CARRIERS, Dispatch, readDispatch, trackingLink } from "../../../../lib/
 import { fill, getEmailCopy } from "../../../../lib/email-copy"
 import { EmailTemplates } from "../../../../modules/email-notifications/templates"
 import {
-  RESEND_API_KEY,
-  RESEND_FROM_EMAIL,
+  EMAIL_ENABLED,
   STORE_INSTAGRAM,
   STORE_NAME,
   STORE_SUPPORT_EMAIL,
@@ -58,7 +57,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     now.carrier = carrier
     now.tracking_number = number || null
     now.tracking_url = link || null
-    sendPostedEmail = !before.posted_email_sent_at && !!order.email && !!RESEND_API_KEY && !!RESEND_FROM_EMAIL
+    sendPostedEmail = !before.posted_email_sent_at && !!order.email && EMAIL_ENABLED
     if (sendPostedEmail) now.posted_email_sent_at = stamp
   } else if (b.action === "undo") {
     if (before.posted_at) {

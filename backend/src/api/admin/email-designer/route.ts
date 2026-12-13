@@ -1,7 +1,6 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import { EMAIL_TAGS, EMAILS, EmailKey, LIMITS, loadAllCopy, TAGS, withDefaults } from "../../../lib/email-copy"
-import { LOCAL_SMTP } from "../../../lib/local-smtp"
-import { RESEND_API_KEY, RESEND_FROM_EMAIL } from "../../../lib/constants"
+import { LOCAL_SMTP, RESEND_API_KEY, RESEND_FROM_EMAIL } from "../../../lib/constants"
 
 // GET /admin/email-designer: each customer email with its current wording and the original wording
 export async function GET(req: MedusaRequest, res: MedusaResponse) {

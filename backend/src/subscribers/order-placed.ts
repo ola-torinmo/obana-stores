@@ -17,8 +17,7 @@ const safeMoney = (amount: number, currency?: string) => {
 }
 import type { OrderPlacedTemplateProps } from '../modules/email-notifications/templates/order-placed'
 import {
-  RESEND_API_KEY,
-  RESEND_FROM_EMAIL,
+  EMAIL_ENABLED,
   STORE_INSTAGRAM,
   STORE_NAME,
   STORE_SUPPORT_EMAIL,
@@ -33,7 +32,7 @@ export default async function orderPlacedHandler({
 }: SubscriberArgs<{ id: string }>) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
 
-  if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) {
+  if (!EMAIL_ENABLED) {
     logger.warn('[order-receipt] RESEND_API_KEY / RESEND_FROM_EMAIL not set, skipping receipt')
     return
   }

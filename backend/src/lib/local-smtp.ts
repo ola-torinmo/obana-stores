@@ -2,7 +2,8 @@
 // Only used when LOCAL_SMTP is set, e.g. LOCAL_SMTP=localhost:1025. Never used on the live shop.
 import net from "net"
 
-export const LOCAL_SMTP = process.env.LOCAL_SMTP || ""
+import { LOCAL_SMTP } from "./constants"
+export { LOCAL_SMTP }
 
 export function sendLocalMail(opts: { from: string; to: string; subject: string; html: string }) {
   const [host, port] = LOCAL_SMTP.split(":")

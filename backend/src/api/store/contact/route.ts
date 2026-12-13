@@ -2,7 +2,7 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import type { INotificationModuleService } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { EmailTemplates } from "../../../modules/email-notifications/templates"
-import { RESEND_API_KEY, RESEND_FROM_EMAIL, STORE_SUPPORT_EMAIL } from "../../../lib/constants"
+import { EMAIL_ENABLED, STORE_SUPPORT_EMAIL } from "../../../lib/constants"
 
 import { overLimit } from "../../../lib/rate-limit"
 
@@ -58,7 +58,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     return
   }
 
-  if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) {
+  if (!EMAIL_ENABLED) {
     logger.error("[contact] RESEND_API_KEY / RESEND_FROM_EMAIL not set, can't deliver a contact message")
     throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, "Sorry, the form isn't working right now. Please message us on WhatsApp.")
   }
