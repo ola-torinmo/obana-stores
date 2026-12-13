@@ -7,6 +7,7 @@ import { EMAIL_ENABLED, LOCAL_SMTP } from "../../../../../lib/constants"
 import { EmailTemplates } from "../../../../../modules/email-notifications/templates"
 import { OrderPlacedTemplate } from "../../../../../modules/email-notifications/templates/order-placed"
 import { OrderShippedTemplate } from "../../../../../modules/email-notifications/templates/order-shipped"
+import { OrderPackedTemplate } from "../../../../../modules/email-notifications/templates/order-packed"
 
 // POST /admin/email-designer/:key/test { copy, to }: sends the email with example details to one address
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -26,11 +27,13 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const data =
     key === "order_receipt"
       ? { ...OrderPlacedTemplate.PreviewProps, copy }
+      : key === "order_packed"
+      ? { ...OrderPackedTemplate.PreviewProps, copy }
       : { ...OrderShippedTemplate.PreviewProps, copy }
   await notifications.createNotifications({
     to,
     channel: "email",
-    template: key === "order_receipt" ? EmailTemplates.ORDER_PLACED : EmailTemplates.ORDER_SHIPPED,
+    template: key === "order_receipt" ? EmailTemplates.ORDER_PLACED : key === "order_packed" ? EmailTemplates.ORDER_PACKED : EmailTemplates.ORDER_SHIPPED,
     data: { ...data, emailOptions: { subject: `[Test] ${subject}` } },
   })
   logger.info(`[email-designer] test "${key}" sent to ${to}`)

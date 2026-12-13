@@ -8,6 +8,8 @@ export type Dispatch = {
   tracking_number?: string | null
   tracking_url?: string | null
   posted_email_sent_at?: string | null
+  /** When the "packed" email went out (once per order) */
+  packed_email_sent_at?: string | null
   /** Sent before the Packing page existed, or marked "Already sent": no tracking was recorded and no email is sent */
   already_sent?: boolean
 }

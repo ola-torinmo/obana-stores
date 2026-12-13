@@ -112,6 +112,42 @@ export async function sendReceipt(container: MedusaContainer, orderId: string, o
   return { to, displayId: order.display_id }
 }
 
+/** Sends "your order is packed". Returns null without sending when it's switched off in the email designer. */
+export async function sendPacked(container: MedusaContainer, orderId: string, opts: { key: string; to?: string; force?: boolean }) {
+  const copy = await getEmailCopy(container, "order_packed")
+  if (copy.enabled === false && !opts.force) return null
+  const order = await loadOrder(container, orderId)
+  const to = opts.to || order?.email
+  if (!order || !to) throw new Error(`order ${orderId} has no email address`)
+  const firstName = order.shipping_address?.first_name ?? ""
+  const notifications: INotificationModuleService = container.resolve(Modules.NOTIFICATION)
+  await notifications.createNotifications({
+    to,
+    channel: "email",
+    template: EmailTemplates.ORDER_PACKED,
+    idempotency_key: opts.key,
+    resource_id: order.id,
+    resource_type: "order",
+    data: {
+      storeName: STORE_NAME,
+      storefrontUrl: STOREFRONT_URL,
+      logoUrl: `${STOREFRONT_URL}/logo-cropped.png`,
+      supportEmail: STORE_SUPPORT_EMAIL,
+      instagram: STORE_INSTAGRAM,
+      firstName,
+      copy,
+      displayId: order.display_id,
+      trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${order.display_id}`,
+      items: ((order.items ?? []) as any[]).map((i) => ({ title: i.product_title || i.title, thumbnail: httpsOnly(i.thumbnail) ?? null, quantity: Number(i.quantity) })),
+      emailOptions: {
+        subject: fill(copy.subject, { name: firstName, order: order.display_id }),
+        replyTo: STORE_SUPPORT_EMAIL,
+      },
+    },
+  })
+  return { to, displayId: order.display_id }
+}
+
 /** Sends "your order is on its way", using the courier and tracking saved on the Packing page. */
 export async function sendShipped(container: MedusaContainer, orderId: string, opts: { key: string; to?: string; dispatch?: Dispatch }) {
   const order = await loadOrder(container, orderId)

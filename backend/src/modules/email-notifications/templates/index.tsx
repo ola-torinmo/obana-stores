@@ -4,6 +4,7 @@ import { InviteUserEmail, INVITE_USER, isInviteUserData } from './invite-user'
 import { OrderPlacedTemplate, ORDER_PLACED, isOrderPlacedTemplateData } from './order-placed'
 import { NewOrderAlertTemplate, NEW_ORDER_ALERT, isNewOrderAlertData } from './new-order-alert'
 import { OrderShippedTemplate, ORDER_SHIPPED, isOrderShippedTemplateData } from './order-shipped'
+import { OrderPackedTemplate, ORDER_PACKED, isOrderPackedTemplateData } from './order-packed'
 import { ContactMessageTemplate, CONTACT_MESSAGE, isContactMessageData } from './contact-message'
 
 export const EmailTemplates = {
@@ -11,6 +12,7 @@ export const EmailTemplates = {
   ORDER_PLACED,
   NEW_ORDER_ALERT,
   ORDER_SHIPPED,
+  ORDER_PACKED,
   CONTACT_MESSAGE
 } as const
 
@@ -50,6 +52,12 @@ export function generateEmailTemplate(templateKey: string, data: unknown): React
         throw new MedusaError(MedusaError.Types.INVALID_DATA, `Invalid data for template "${EmailTemplates.ORDER_SHIPPED}"`)
       }
       return <OrderShippedTemplate {...data} />
+
+    case EmailTemplates.ORDER_PACKED:
+      if (!isOrderPackedTemplateData(data)) {
+        throw new MedusaError(MedusaError.Types.INVALID_DATA, `Invalid data for template "${EmailTemplates.ORDER_PACKED}"`)
+      }
+      return <OrderPackedTemplate {...data} />
 
     case EmailTemplates.CONTACT_MESSAGE:
       if (!isContactMessageData(data)) {
