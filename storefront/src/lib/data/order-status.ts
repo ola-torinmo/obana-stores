@@ -14,6 +14,8 @@ export type TrackedOrder = {
   shipped_at: string | null
   delivered_at: string | null
   carrier?: string | null
+  /** Posted before tracking was recorded: no date or tracking number to show */
+  already_sent?: boolean
   tracking: { number: string; url: string | null; carrier?: string | null }[]
 }
 

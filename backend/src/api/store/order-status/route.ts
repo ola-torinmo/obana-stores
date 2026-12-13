@@ -105,6 +105,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       packed_at: d.packed_at ?? d.posted_at ?? packedFromFulfilment,
       shipped_at: d.posted_at ?? shippedFromFulfilment,
       carrier: d.posted_at ? d.carrier ?? null : null,
+      already_sent: !!(d.posted_at && d.already_sent),
       delivered_at: all("delivered_at") ? first("delivered_at") : null,
       tracking,
     },

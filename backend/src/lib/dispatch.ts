@@ -8,7 +8,12 @@ export type Dispatch = {
   tracking_number?: string | null
   tracking_url?: string | null
   posted_email_sent_at?: string | null
+  /** Sent before the Packing page existed, or marked "Already sent": no tracking was recorded and no email is sent */
+  already_sent?: boolean
 }
+
+/** When the Packing page went live. Orders placed before this were packed and posted outside it. */
+export const PACKING_STARTED_AT = "2026-12-13T00:04:36Z"
 
 export const CARRIERS: Record<string, ((n: string) => string) | null> = {
   "Royal Mail": (n) => `https://www.royalmail.com/track-your-item#/tracking-results/${encodeURIComponent(n)}`,
