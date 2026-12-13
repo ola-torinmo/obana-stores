@@ -1,16 +1,9 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
-import type { INotificationModuleService, IOrderModuleService } from "@medusajs/framework/types"
+import type { IOrderModuleService } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
-import { CARRIERS, Dispatch, readDispatch, trackingLink } from "../../../../lib/dispatch"
-import { fill, getEmailCopy } from "../../../../lib/email-copy"
-import { EmailTemplates } from "../../../../modules/email-notifications/templates"
-import {
-  EMAIL_ENABLED,
-  STORE_INSTAGRAM,
-  STORE_NAME,
-  STORE_SUPPORT_EMAIL,
-  STOREFRONT_URL,
-} from "../../../../lib/constants"
+import { CARRIERS, Dispatch, readDispatch } from "../../../../lib/dispatch"
+import { EMAIL_ENABLED } from "../../../../lib/constants"
+import { sendShipped } from "../../../../lib/order-emails"
 
 /**
  * POST /admin/dispatch/:id
@@ -86,42 +79,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   let emailed = false
   if (sendPostedEmail) {
     try {
-      const notifications: INotificationModuleService = req.scope.resolve(Modules.NOTIFICATION)
-      const copy = await getEmailCopy(req.scope, "order_shipped")
-      const firstName = (order as any).shipping_address?.first_name ?? ""
-      const courier = now.carrier && !/^(other|hand delivered)$/i.test(now.carrier) ? now.carrier : null
-      await notifications.createNotifications({
-        to: order.email as string,
-        channel: "email",
-        template: EmailTemplates.ORDER_SHIPPED,
-        // One key per attempt: a failed send can then be retried by marking it posted again
-        idempotency_key: `order-shipped-${order.id}-${stamp}`,
-        resource_id: order.id,
-        resource_type: "order",
-        data: {
-          storeName: STORE_NAME,
-          storefrontUrl: STOREFRONT_URL,
-          logoUrl: `${STOREFRONT_URL}/logo-cropped.png`,
-          supportEmail: STORE_SUPPORT_EMAIL,
-          instagram: STORE_INSTAGRAM,
-          firstName,
-          copy,
-          displayId: order.display_id,
-          carrier: now.carrier,
-          trackingNumber: now.tracking_number,
-          trackingUrl: trackingLink(now),
-          trackUrl: `${STOREFRONT_URL}/gb/track-order?order=${order.display_id}`,
-          items: (((order as any).items ?? []) as any[]).map((i) => ({
-            title: i.product_title || i.title,
-            thumbnail: typeof i.thumbnail === "string" && i.thumbnail.startsWith("https://") ? i.thumbnail : null,
-            quantity: Number(i.quantity),
-          })),
-          emailOptions: {
-            subject: fill(copy.subject, { name: firstName, order: order.display_id, courier, tracking: now.tracking_number }),
-            replyTo: STORE_SUPPORT_EMAIL,
-          },
-        },
-      })
+      // One key per attempt: a failed send can then be retried by marking it posted again
+      await sendShipped(req.scope, order.id, { key: `order-shipped-${order.id}-${stamp}`, dispatch: now })
       emailed = true
     } catch (e: any) {
       logger.error(`[dispatch] "on its way" email failed for order ${order.display_id}: ${e?.message ?? e}`)
