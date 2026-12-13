@@ -112,6 +112,25 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
     if (ok) act("already_sent")
   }
 
+  const resend = async () => {
+    const ok = await prompt({
+      title: `Resend the "on its way" email?`,
+      description: `Order #${order.display_id}'s "on its way" email will be sent again to ${order.email}.`,
+      confirmText: "Send it",
+      cancelText: "Cancel",
+    })
+    if (!ok) return
+    setBusy(true)
+    try {
+      const r = await api<{ to: string }>(`/dispatch/${order.id}/resend`, { method: "POST", body: JSON.stringify({ email: "shipped" }) })
+      toast.success(`"On its way" email sent`, { description: `To ${r.to}` })
+    } catch (e: any) {
+      toast.error(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const act = async (action: "packed" | "undo" | "already_sent") => {
     setBusy(true)
     try {
@@ -165,6 +184,11 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
             ? "Marked as already sent (no tracking recorded, customer not emailed)"
             : <>Posted {when(order.dispatch.posted_at)} with {order.dispatch.carrier}{order.dispatch.tracking_number ? ` · ${order.dispatch.tracking_number}` : ""}</>}
         </Text>
+      )}
+      {order.stage === "posted" && !order.dispatch.already_sent && order.email && (
+        <button type="button" onClick={resend} disabled={busy} className="mt-2 text-xs text-ui-fg-subtle underline">
+          Resend the "on its way" email
+        </button>
       )}
 
       {justPacked && order.stage === "packed" && !posting && (
