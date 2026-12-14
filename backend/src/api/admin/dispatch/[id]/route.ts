@@ -4,10 +4,11 @@ import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/frame
 import { CARRIERS, Dispatch, readDispatch } from "../../../../lib/dispatch"
 import { EMAIL_ENABLED } from "../../../../lib/constants"
 import { sendPacked, sendShipped } from "../../../../lib/order-emails"
+import { P2G_ENABLED } from "../../../../lib/parcel2go"
 
 /**
  * POST /admin/dispatch/:id
- *   { action: "packed" }                                      mark packed
+ *   { action: "packed" }                                      mark packed (with Parcel2Go on, only once a label is booked)
  *   { action: "posted", carrier, tracking_number?, tracking_url? }  mark posted (emails the customer once)
  *   { action: "already_sent" }                                sent outside the Packing page: mark posted, never email
  *   { action: "undo" }                                        step back one stage (a mistaken tap)
@@ -37,6 +38,10 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   let sendPackedEmail = false
 
   if (b.action === "packed") {
+    // With Parcel2Go on, an order is packed by booking its label (that marks it packed)
+    if (P2G_ENABLED && !before.p2g) {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Book a label for this order first. Booking it marks the order packed.")
+    }
     now.packed_at = before.packed_at ?? stamp
     // Once per order: undoing and packing again doesn't email the customer twice
     sendPackedEmail = !before.packed_email_sent_at && !before.posted_at && !!order.email && EMAIL_ENABLED
@@ -44,7 +49,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     const carrier = String(b.carrier ?? "")
     if (!(carrier in CARRIERS)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Choose who is delivering it.")
     const byHand = carrier === "Hand delivered"
-    const number = byHand ? "" : String(b.tracking_number ?? "").replace(/\s+/g, "").slice(0, 60)
+    // Left blank for a booked Parcel2Go label: use the number Parcel2Go sent, if we have it
+    const typed = String(b.tracking_number ?? "").replace(/\s+/g, "").slice(0, 60)
+    const number = byHand ? "" : typed || (before.p2g?.tracking_number ?? "")
     const link = byHand ? "" : String(b.tracking_url ?? "").trim().slice(0, 500)
     if (link && !/^https:\/\//.test(link)) {
       throw new MedusaError(MedusaError.Types.INVALID_DATA, "The tracking link should start with https://")
