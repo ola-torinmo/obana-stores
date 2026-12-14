@@ -198,7 +198,7 @@ export default function GiftFinderTemplate({
               </p>
             </div>
           ) : (
-            <ul className="grid grid-cols-1 small:grid-cols-2 gap-5">
+            <ul className="grid grid-cols-1 xsmall:grid-cols-2 small:grid-cols-3 gap-5">
               {results.slice(0, 12).map((r) => (
                 <li key={r.product.id} className="rounded-[20px] bg-white/70 overflow-hidden flex flex-col">
                   <LocalizedClientLink href={`/products/${r.product.handle}`} className="block relative aspect-[4/3] bg-grey-5">
@@ -207,7 +207,7 @@ export default function GiftFinderTemplate({
                         src={r.product.thumbnail}
                         alt={r.product.title ?? ""}
                         fill
-                        sizes="(max-width: 1024px) 100vw, 400px"
+                        sizes="(max-width: 512px) 100vw, (max-width: 1024px) 50vw, 320px"
                         className="object-cover"
                       />
                     )}
