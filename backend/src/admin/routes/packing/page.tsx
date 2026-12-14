@@ -131,6 +131,10 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked, p2g }: { ord
     if (ok) act("already_sent")
   }
 
+  // With Parcel2Go on, Packed needs a booked label: booking it is what marks the order packed
+  const needsLabel = !!p2g?.enabled && !order.dispatch.p2g
+  const bookLabel = () => (p2g?.ready ? setBooking(true) : toast.error("Add your sender address in Parcel2Go settings (top of this page) first."))
+
   const act = async (action: "packed" | "undo" | "already_sent") => {
     setBusy(true)
     try {
@@ -229,9 +233,11 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked, p2g }: { ord
         <PostForm order={order} carriers={carriers} onCancel={() => setPosting(false)} onDone={() => { setPosting(false); reload() }} />
       ) : (
         <div className="mt-4 flex gap-x-2">
-          {order.stage === "to_pack" && (
+          {order.stage === "to_pack" && (needsLabel ? (
+            <Button className="flex-1" size="large" onClick={bookLabel}>Book a label{p2g?.sandbox ? " (test)" : ""}</Button>
+          ) : (
             <Button className="flex-1" size="large" onClick={() => act("packed")} isLoading={busy}>Packed</Button>
-          )}
+          ))}
           {order.stage !== "posted" && (
             <Button className="flex-1" size="large" variant={order.stage === "packed" ? "primary" : "secondary"} onClick={() => setPosting(true)}>
               Posted
@@ -242,8 +248,8 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked, p2g }: { ord
           )}
         </div>
       )}
-      {!posting && !booking && p2g?.enabled && order.stage !== "posted" && !order.dispatch.p2g && (
-        <Button className="mt-2 w-full" variant="secondary" onClick={() => (p2g.ready ? setBooking(true) : toast.error("Add your sender address in Parcel2Go settings (top of this page) first."))}>
+      {!posting && !booking && p2g?.enabled && order.stage === "packed" && !order.dispatch.p2g && (
+        <Button className="mt-2 w-full" variant="secondary" onClick={bookLabel}>
           Book a label{p2g.sandbox ? " (test)" : ""}
         </Button>
       )}
