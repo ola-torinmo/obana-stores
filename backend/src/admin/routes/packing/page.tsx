@@ -44,17 +44,33 @@ function PostForm({ order, carriers, onDone, onCancel }: { order: Order; carrier
   const [lookup, setLookup] = useState<string | null>(null)
   const noTracking = carrier === "Hand delivered"
 
-  // A Parcel2Go label: fill in its courier and tracking number (the number arrives about a minute after booking)
+  // A Parcel2Go label: fill in its courier and tracking number. The number arrives about a minute
+  // after booking, so keep asking every 10 seconds (for up to 5 minutes) until it's there
   useEffect(() => {
     if (!order.dispatch.p2g) return
+    let stopped = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let tries = 0
+    let carrierSet = false
+    const ask = () => {
+      tries++
+      api<{ tracking_number: string | null; carrier: string }>(`/parcel2go/${order.id}/tracking`)
+        .then((r) => {
+          if (stopped) return
+          if (!carrierSet && carriers.includes(r.carrier)) { setCarrier(r.carrier); carrierSet = true }
+          if (r.tracking_number) { setNumber((n) => n || r.tracking_number!); setLookup(null); return }
+          if (tries < 30) {
+            setLookup("Waiting for Parcel2Go to send the tracking number (usually about a minute). It will appear here by itself, or type it from the label.")
+            timer = setTimeout(ask, 10_000)
+          } else {
+            setLookup("Parcel2Go hasn't sent the tracking number yet. Type it from the label, or close this and try again later.")
+          }
+        })
+        .catch(() => { if (!stopped) setLookup(null) })
+    }
     setLookup("Getting the tracking number from Parcel2Go…")
-    api<{ tracking_number: string | null; carrier: string }>(`/parcel2go/${order.id}/tracking`)
-      .then((r) => {
-        if (carriers.includes(r.carrier)) setCarrier(r.carrier)
-        if (r.tracking_number) { setNumber((n) => n || r.tracking_number!); setLookup(null) }
-        else setLookup("Parcel2Go hasn't sent the tracking number yet. Wait a minute and open this again, or type it from the label.")
-      })
-      .catch(() => setLookup(null))
+    ask()
+    return () => { stopped = true; if (timer) clearTimeout(timer) }
   }, [order.id])
 
   const save = async () => {
