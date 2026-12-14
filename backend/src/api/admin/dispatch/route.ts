@@ -1,6 +1,7 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { CARRIERS, PACKING_STARTED_AT, readDispatch } from "../../../lib/dispatch"
+import { loadSettings, P2G_ENABLED, P2G_LIVE, senderMissing } from "../../../lib/parcel2go"
 
 /**
  * GET /admin/dispatch
@@ -57,5 +58,18 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))
 
   const older = orders.filter((o) => o.stage !== "posted" && o.before_packing_page).length
-  res.json({ orders, carriers: Object.keys(CARRIERS), older_unsent: older, packing_started_at: PACKING_STARTED_AT })
+  const { settings: p2gSettings } = await loadSettings(req.scope)
+  res.json({
+    orders,
+    carriers: Object.keys(CARRIERS),
+    older_unsent: older,
+    packing_started_at: PACKING_STARTED_AT,
+    parcel2go: {
+      enabled: P2G_ENABLED,
+      sandbox: !P2G_LIVE,
+      ready: P2G_ENABLED && senderMissing(p2gSettings.sender).length === 0,
+      label: p2gSettings.label,
+      presets: p2gSettings.presets,
+    },
+  })
 }
