@@ -4,6 +4,7 @@ import { Badge, Button, Container, Heading, Input, Label, Select, Tabs, Text, to
 import { useCallback, useEffect, useState } from "react"
 import { api } from "../../lib/journal-api"
 import { ResendShippedForm } from "../../lib/resend-shipped"
+import { BookedLabel, BookLabelForm, Booking, P2GInfo, P2GSettingsPanel } from "../../lib/parcel2go-ui"
 
 // Packing page: built for a phone. Tap Packed when an order is boxed, then Posted
 // (with the courier and tracking number) when it goes out. The customer's Track
@@ -24,7 +25,7 @@ type Order = {
   items: Item[]
   stage: "to_pack" | "packed" | "posted"
   before_packing_page: boolean
-  dispatch: { packed_at?: string; posted_at?: string; carrier?: string; tracking_number?: string; tracking_url?: string; already_sent?: boolean }
+  dispatch: { packed_at?: string; posted_at?: string; carrier?: string; tracking_number?: string; tracking_url?: string; already_sent?: boolean; p2g?: Booking | null }
 }
 
 const money = (n: number, c: string) =>
@@ -40,7 +41,21 @@ function PostForm({ order, carriers, onDone, onCancel }: { order: Order; carrier
   const [number, setNumber] = useState("")
   const [link, setLink] = useState("")
   const [busy, setBusy] = useState(false)
+  const [lookup, setLookup] = useState<string | null>(null)
   const noTracking = carrier === "Hand delivered"
+
+  // A Parcel2Go label: fill in its courier and tracking number (the number arrives about a minute after booking)
+  useEffect(() => {
+    if (!order.dispatch.p2g) return
+    setLookup("Getting the tracking number from Parcel2Go…")
+    api<{ tracking_number: string | null; carrier: string }>(`/parcel2go/${order.id}/tracking`)
+      .then((r) => {
+        if (carriers.includes(r.carrier)) setCarrier(r.carrier)
+        if (r.tracking_number) { setNumber((n) => n || r.tracking_number!); setLookup(null) }
+        else setLookup("Parcel2Go hasn't sent the tracking number yet. Wait a minute and open this again, or type it from the label.")
+      })
+      .catch(() => setLookup(null))
+  }, [order.id])
 
   const save = async () => {
     setBusy(true)
@@ -77,6 +92,7 @@ function PostForm({ order, carriers, onDone, onCancel }: { order: Order; carrier
           </Select.Content>
         </Select>
       </div>
+      {lookup && <Text size="small" className="text-ui-fg-subtle">{lookup}</Text>}
       {!noTracking && (
         <>
           <div className="flex flex-col gap-y-1">
@@ -97,8 +113,9 @@ function PostForm({ order, carriers, onDone, onCancel }: { order: Order; carrier
   )
 }
 
-function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: Order; carriers: string[]; reload: () => void; onPacked?: (id: string) => void; justPacked?: boolean }) {
+function OrderCard({ order, carriers, reload, onPacked, justPacked, p2g }: { order: Order; carriers: string[]; reload: () => void; onPacked?: (id: string) => void; justPacked?: boolean; p2g?: P2GInfo | null }) {
   const [posting, setPosting] = useState(false)
+  const [booking, setBooking] = useState(false)
   const [resending, setResending] = useState(false)
   const [busy, setBusy] = useState(false)
   const prompt = usePrompt()
@@ -201,7 +218,14 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
         </Text>
       )}
 
-      {posting ? (
+      {order.dispatch.p2g && order.stage !== "posted" && p2g && (
+        <BookedLabel orderId={order.id} booking={order.dispatch.p2g} label={p2g.label} />
+      )}
+
+      {booking && p2g ? (
+        <BookLabelForm order={order} info={p2g} onCancel={() => setBooking(false)}
+          onBooked={() => { setBooking(false); onPacked?.(order.id); reload() }} />
+      ) : posting ? (
         <PostForm order={order} carriers={carriers} onCancel={() => setPosting(false)} onDone={() => { setPosting(false); reload() }} />
       ) : (
         <div className="mt-4 flex gap-x-2">
@@ -218,7 +242,12 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
           )}
         </div>
       )}
-      {!posting && order.stage !== "posted" && (
+      {!posting && !booking && p2g?.enabled && order.stage !== "posted" && !order.dispatch.p2g && (
+        <Button className="mt-2 w-full" variant="secondary" onClick={() => (p2g.ready ? setBooking(true) : toast.error("Add your sender address in Parcel2Go settings (top of this page) first."))}>
+          Book a label{p2g.sandbox ? " (test)" : ""}
+        </Button>
+      )}
+      {!posting && !booking && order.stage !== "posted" && (
         <button type="button" onClick={alreadySent} className="mt-3 text-xs text-ui-fg-subtle underline">
           Already sent this another way? Mark as sent without emailing
         </button>
@@ -230,6 +259,8 @@ function OrderCard({ order, carriers, reload, onPacked, justPacked }: { order: O
 const PackingPage = () => {
   const [orders, setOrders] = useState<Order[]>([])
   const [carriers, setCarriers] = useState<string[]>([])
+  const [p2g, setP2g] = useState<P2GInfo | null>(null)
+  const [p2gSettings, setP2gSettings] = useState(false)
   const [olderUnsent, setOlderUnsent] = useState(0)
   const [startedAt, setStartedAt] = useState("")
   const [marking, setMarking] = useState(false)
@@ -243,9 +274,10 @@ const PackingPage = () => {
   const load = useCallback(async () => {
     setError(null)
     try {
-      const r = await api<{ orders: Order[]; carriers: string[]; older_unsent: number; packing_started_at: string }>("/dispatch")
+      const r = await api<{ orders: Order[]; carriers: string[]; older_unsent: number; packing_started_at: string; parcel2go?: P2GInfo }>("/dispatch")
       setOrders(r.orders)
       setCarriers(r.carriers)
+      setP2g(r.parcel2go ?? null)
       setOlderUnsent(r.older_unsent)
       setStartedAt(r.packing_started_at)
     } catch (e: any) {
@@ -295,7 +327,7 @@ const PackingPage = () => {
     shown(s).length ? (
       <div className="flex flex-col gap-y-3">
         {shown(s).map((o) => (
-          <OrderCard key={o.id} order={o} carriers={carriers} reload={load}
+          <OrderCard key={o.id} order={o} carriers={carriers} reload={load} p2g={p2g}
             justPacked={s === "to_pack" && o.stage === "packed"}
             onPacked={(id) => setKept((k) => (k.includes(id) ? k : [...k, id]))} />
         ))}
@@ -308,8 +340,20 @@ const PackingPage = () => {
     <div className="flex flex-col gap-y-3">
       <div className="flex items-center justify-between">
         <Heading level="h1">Packing</Heading>
-        <Button variant="secondary" size="small" onClick={load}>Refresh</Button>
+        <div className="flex gap-x-2">
+          {p2g?.enabled && (
+            <Button variant="secondary" size="small" onClick={() => setP2gSettings((v) => !v)}>Parcel2Go settings</Button>
+          )}
+          <Button variant="secondary" size="small" onClick={load}>Refresh</Button>
+        </div>
       </div>
+      {p2gSettings && <P2GSettingsPanel onClose={() => setP2gSettings(false)} onSaved={() => { setP2gSettings(false); load() }} />}
+      {p2g?.enabled && !p2g.ready && !p2gSettings && (
+        <Container className="flex items-center justify-between gap-x-3 p-4">
+          <Text size="small">To book labels with Parcel2Go, add the address parcels are sent from.</Text>
+          <Button size="small" variant="secondary" onClick={() => setP2gSettings(true)}>Add sender address</Button>
+        </Container>
+      )}
       {error && <Text className="text-ui-fg-error">{error}</Text>}
       {olderUnsent > 0 && (
         <Container className="flex flex-col gap-y-3 border border-ui-tag-orange-border bg-ui-tag-orange-bg p-4">

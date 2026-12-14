@@ -1,7 +1,11 @@
 // Packing and posting status, set from the Packing page in the admin (phone friendly)
 // and stored on the order as metadata.dispatch. The Track your order page reads it.
 
+import type { P2GBooking } from "./parcel2go"
+
 export type Dispatch = {
+  /** A Parcel2Go label booked from the Packing page */
+  p2g?: P2GBooking | null
   packed_at?: string | null
   posted_at?: string | null
   carrier?: string | null
@@ -25,6 +29,7 @@ export const CARRIERS: Record<string, ((n: string) => string) | null> = {
   InPost: (n) => `https://inpost.co.uk/tracking/?number=${encodeURIComponent(n)}`,
   Parcelforce: (n) => `https://www.parcelforce.com/track-trace?trackNumber=${encodeURIComponent(n)}`,
   DHL: (n) => `https://www.dhl.com/gb-en/home/tracking.html?tracking-id=${encodeURIComponent(n)}`,
+  UPS: (n) => `https://www.ups.com/track?loc=en_GB&tracknum=${encodeURIComponent(n)}`,
   "Hand delivered": null,
   Other: null,
 }
