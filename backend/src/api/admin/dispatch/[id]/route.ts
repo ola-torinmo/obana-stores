@@ -49,7 +49,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     const carrier = String(b.carrier ?? "")
     if (!(carrier in CARRIERS)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Choose who is delivering it.")
     const byHand = carrier === "Hand delivered"
-    const number = byHand ? "" : String(b.tracking_number ?? "").replace(/\s+/g, "").slice(0, 60)
+    // Left blank for a booked Parcel2Go label: use the number Parcel2Go sent, if we have it
+    const typed = String(b.tracking_number ?? "").replace(/\s+/g, "").slice(0, 60)
+    const number = byHand ? "" : typed || (before.p2g?.tracking_number ?? "")
     const link = byHand ? "" : String(b.tracking_url ?? "").trim().slice(0, 500)
     if (link && !/^https:\/\//.test(link)) {
       throw new MedusaError(MedusaError.Types.INVALID_DATA, "The tracking link should start with https://")
